@@ -6,7 +6,7 @@ import '../../../domain/entities/pokemon_stat.dart';
 import 'panel_detalle.dart';
 
 // La API manda los nombres de las estadísticas en inglés
-const _nombresEstadisticas = {
+const nombresEstadisticas = {
   'hp': 'PS',
   'attack': 'Ataque',
   'defense': 'Defensa',
@@ -70,7 +70,7 @@ class _FilaEstadistica extends StatelessWidget {
   Widget build(BuildContext context) {
     final fraccion = (valor / _maximo).clamp(0.0, 1.0);
     final porcentaje = (fraccion * 100).round();
-    final etiqueta = _nombresEstadisticas[nombre] ?? capitalizar(nombre);
+    final etiqueta = nombresEstadisticas[nombre] ?? capitalizar(nombre);
 
     // El lector de pantalla lee la fila entera, el valor también está en texto
     // así que no depende solo de la barra ni del color (RNF-ACC-05)

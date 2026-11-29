@@ -266,4 +266,12 @@ class PokemonLocalDataSource {
     return filas.map((f) => f.readTable(_db.favorites).pokemonId).toList();
   }
 
+  // Las 6 estadísticas base de un Pokemon, guardadas desde el catálogo
+  // Es un Stream, así se actualiza sola si la sincronización las cambia
+  Stream<List<PokemonStatRow>> observarEstadisticas(int id) {
+    return (_db.select(_db.pokemonStats)
+      ..where((s) => s.pokemonId.equals(id)))
+        .watch();
+  }
+
 }

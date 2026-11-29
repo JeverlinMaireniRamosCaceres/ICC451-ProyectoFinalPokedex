@@ -1,6 +1,7 @@
 import '../entities/pokemon.dart';
 import '../../../../core/errors/failure.dart';
 import '../entities/pokemon_detail.dart';
+import '../entities/pokemon_stat.dart';
 
 // Estado de la sincronización del catálogo, lo que la pantalla necesita saber
 enum SyncState {
@@ -58,5 +59,8 @@ abstract class PokemonRepository {
   // Descarga el detalle de los favoritos que todavía no lo tienen guardado
   // Así están completos sin conexión, no hace nada si ya los tienen todos
   Future<void> sincronizarDetallesFavoritos();
+
+  // Estadísticas base guardadas desde el catálogo, ya en el orden en que se muestran
+  Stream<List<PokemonStat>> observarEstadisticas(int id);
 
 }

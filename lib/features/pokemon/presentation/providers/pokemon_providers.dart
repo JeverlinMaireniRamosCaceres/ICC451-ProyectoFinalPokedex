@@ -15,7 +15,7 @@ import 'package:flutter/foundation.dart';
 import '../../domain/entities/pokemon_detail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../core/network/connectivity_status.dart';
-
+import '../../domain/entities/pokemon_stat.dart';
 // Una sola base para toda la app, se cierra cuando ya nadie la usa
 final appDatabaseProvider = Provider<AppDatabase>((ref) {
   final db = AppDatabase();
@@ -280,6 +280,13 @@ final detalleProvider = StreamProvider.autoDispose.family<PokemonDetail?, int>((
   );
 
   return repositorio.observarDetalle(id);
+});
+
+// Estadísticas base de un Pokemon, leídas de su tabla local
+// Así se ven sin conexión aunque el detalle todavía no se haya descargado
+final estadisticasProvider = StreamProvider.autoDispose
+    .family<List<PokemonStat>, int>((ref, id) {
+  return ref.watch(pokemonRepositoryProvider).observarEstadisticas(id);
 });
 
 // true mientras no se haya descargado todo el catalogo

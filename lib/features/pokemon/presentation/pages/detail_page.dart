@@ -16,6 +16,7 @@ import '../widgets/detalle/panel_movimientos.dart';
 import '../widgets/detalle/selector_formas.dart';
 import '../../../../core/utils/texto.dart';
 import '../widgets/boton_favorito.dart';
+import '../widgets/detalle/dialogo_compartir.dart';
 
 // Pantalla de detalle, solo dibuja lo que recibe
 class DetailPage extends StatelessWidget {
@@ -33,6 +34,7 @@ class DetailPage extends StatelessWidget {
     required this.alCambiarShiny,
     required this.reintentoImagen,
     required this.idBase,
+    required this.estadisticas,
   });
 
   final Pokemon pokemon;
@@ -49,6 +51,7 @@ class DetailPage extends StatelessWidget {
   final int reintentoImagen;
   // Id del Pokémon del catálogo, el favorito es de este aunque se vea otra forma
   final int idBase;
+  final List<PokemonStat> estadisticas;
 
   @override
   Widget build(BuildContext context) {
@@ -64,14 +67,26 @@ class DetailPage extends StatelessWidget {
     final imagenAlternativa = verShiny
         ? detalle?.spriteShiny
         : (detalle?.sprite ?? pokemon.imageUrl);
-    // Las estadísticas ya vienen con el catálogo, así se ven al instante y sin conexión
-    final estadisticas = pokemon.stats.isNotEmpty
-        ? pokemon.stats
-        : (detalle?.estadisticas ?? const <PokemonStat>[]);
 
     return Scaffold(
       appBar: AppBar(
         actions: [
+          IconButton(
+            tooltip: 'Compartir carta de ${capitalizar(pokemon.name)}',
+            icon: const Icon(Icons.share),
+            // Si la forma elegida no se ha descargado, la carta saldría con datos de otra
+            onPressed: formaPendiente
+                ? null
+                : () => showDialog<void>(
+              context: context,
+              builder: (_) => DialogoCompartir(
+                pokemon: pokemon,
+                estadisticas: estadisticas,
+                imagen: imagen,
+                imagenAlternativa: imagenAlternativa,
+              ),
+            ),
+          ),
           BotonFavorito(pokemonId: idBase, nombre: capitalizar(nombreBase)),
           const IndicadorConexion(),
         ],
