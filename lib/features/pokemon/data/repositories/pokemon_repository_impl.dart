@@ -7,9 +7,19 @@ import '../../../../core/errors/failure.dart';
 import '../../domain/entities/pokemon_detail.dart';
 import '../mappers/pokemon_detail_row_mapper.dart';
 import 'dart:async';
-
+import '../../domain/entities/pokemon_stat.dart';
 import 'package:flutter/foundation.dart';
 import '../../../../core/cache/cache_imagenes.dart';
+
+// Orden en que se muestran las estadísticas, la tabla no guarda la posición
+const _ordenEstadisticas = [
+  'hp',
+  'attack',
+  'defense',
+  'special-attack',
+  'special-defense',
+  'speed',
+];
 
 // Une la base local y la API, la interfaz solo habla con esta clase
 class PokemonRepositoryImpl implements PokemonRepository {
@@ -140,5 +150,25 @@ class PokemonRepositoryImpl implements PokemonRepository {
         }
       }
     }
+  }
+  // La tabla devuelve las filas en el orden de su índice, no el de la Pokédex
+  // Por eso se ordenan aquí, los nombres que no se conozcan quedan al final
+  int _posicionEstadistica(String nombre) {
+    final i = _ordenEstadisticas.indexOf(nombre);
+    return i == -1 ? _ordenEstadisticas.length : i;
+  }
+
+  @override
+  Stream<List<PokemonStat>> observarEstadisticas(int id) {
+    return _local.observarEstadisticas(id).map((filas) {
+      final lista = filas
+          .map((f) => PokemonStat(name: f.statName, baseStat: f.baseStat))
+          .toList();
+      lista.sort(
+            (a, b) =>
+            _posicionEstadistica(a.name).compareTo(_posicionEstadistica(b.name)),
+      );
+      return lista;
+    });
   }
 }

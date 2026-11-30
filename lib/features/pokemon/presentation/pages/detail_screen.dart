@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
+import '../../domain/entities/pokemon_stat.dart';
 import '../../domain/entities/pokemon.dart';
 import '../../domain/entities/pokemon_detail.dart';
 import '../providers/pokemon_providers.dart';
@@ -62,6 +62,17 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
         ? widget.pokemon
         : _pokemonDeForma(detalleActual);
 
+    // Online-preferred: si el detalle ya se descargó de la API, sus estadísticas van primero
+    // Si todavía no, y es el Pokémon original, se usan las de la tabla local del catálogo
+    // Las formas no están en el catálogo, sus estadísticas solo salen de su detalle
+    final locales =
+        ref.watch(estadisticasProvider(widget.pokemon.id)).value ??
+            const <PokemonStat>[];
+    final deDetalle = detalleActual?.estadisticas ?? const <PokemonStat>[];
+    final estadisticas = deDetalle.isNotEmpty
+        ? deDetalle
+        : (esOriginal ? locales : const <PokemonStat>[]);
+
     return DetailPage(
       pokemon: pokemon,
       detalle: detalleActual,
@@ -75,6 +86,7 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
       esShiny: _shiny,
       alCambiarShiny: (valor) => setState(() => _shiny = valor),
       idBase: widget.pokemon.id,
+      estadisticas: estadisticas,
     );
   }
 }
