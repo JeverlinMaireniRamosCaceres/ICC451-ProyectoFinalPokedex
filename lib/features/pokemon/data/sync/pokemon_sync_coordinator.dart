@@ -109,7 +109,14 @@ class PokemonSyncCoordinator {
     try {
       final dto = await _remoto.obtenerDetallePokemon(id);
       await _local.guardarDetalle(dto.aEntidad());
-      debugPrint('[Sync] Detalle $id guardado');
+
+      // Tambien se sobrescribe su fila del catalogo
+      // Si un dato se cambio en la base local, se restaura al abrir el detalle
+      // Las formas como mega o gmax no se guardan porque no son parte del catalogo
+      if (dto.esPredeterminado) {
+        await _local.upsertPokemons([dto.aPokemon()]);
+      }
+      debugPrint('[Sync] Detalle $id guardado y catalogo restaurado');
     } catch (e) {
       debugPrint('[Sync] Error en el detalle $id $e');
       rethrow;

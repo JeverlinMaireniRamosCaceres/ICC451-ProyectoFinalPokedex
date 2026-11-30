@@ -1,3 +1,4 @@
+import '../../domain/entities/pokemon.dart';
 import '../../domain/entities/pokemon_detail.dart';
 import '../dtos/pokemon_detail_dto.dart';
 import 'pokemon_dto_mapper.dart';
@@ -53,6 +54,26 @@ extension PokemonDetailDtoMapper on PokemonDetailDto {
         hora: e.hora,
       ))
           .toList(),
+    );
+  }
+
+  /// Convierte el detalle en el Pokemon del catalogo
+  /// Se usa al abrir el detalle para restaurar su fila del catalogo
+  Pokemon aPokemon() {
+    final estadisticasConvertidas =
+    estadisticas.map((s) => s.aEntidad()).toList();
+    return Pokemon(
+      id: id,
+      name: nombre,
+      nationalDexNumber: idEspecie,
+      types: tipos.map((t) => t.aEntidad()).toList(),
+      imageUrl: sprite ?? artwork,
+      artworkUrl: artwork,
+      generationId: idGeneracion,
+      stats: estadisticasConvertidas,
+      // suma de las 6 estadisticas base, igual que en el catalogo
+      baseStatTotal:
+      estadisticasConvertidas.fold(0, (suma, s) => suma + s.baseStat),
     );
   }
 }

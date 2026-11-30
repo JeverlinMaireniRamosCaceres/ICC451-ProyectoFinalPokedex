@@ -5,6 +5,9 @@ import 'pokemon_dto.dart';
 class PokemonDetailDto {
   final int id;
   final String nombre;
+  final int idEspecie;
+  final bool esPredeterminado;
+  final int? idGeneracion;
   final int altura;
   final int peso;
   final List<PokemonTypeDto> tipos;
@@ -22,6 +25,9 @@ class PokemonDetailDto {
   const PokemonDetailDto({
     required this.id,
     required this.nombre,
+    required this.idEspecie,
+    required this.esPredeterminado,
+    required this.idGeneracion,
     required this.altura,
     required this.peso,
     required this.tipos,
@@ -50,6 +56,10 @@ class PokemonDetailDto {
     return PokemonDetailDto(
       id: json['id'] as int,
       nombre: json['name'] as String,
+      idEspecie: json['pokemon_species_id'] as int,
+      // true en la forma normal, false en Mega, Gmax y regionales
+      esPredeterminado: json['is_default'] as bool? ?? true,
+      idGeneracion: especie?['generation_id'] as int?,
       altura: json['height'] as int? ?? 0,
       peso: json['weight'] as int? ?? 0,
       // se reusan los DTO de tipos y estadisticas del catalogo
