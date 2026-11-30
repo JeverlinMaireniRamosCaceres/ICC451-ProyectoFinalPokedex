@@ -1,0 +1,62 @@
+import '../../../../core/cache/cache_imagenes.dart';
+import '../../domain/entities/trivia_answer.dart';
+import '../../domain/entities/trivia_pokemon.dart';
+import '../../domain/entities/trivia_result.dart';
+import '../../domain/entities/trivia_stats.dart';
+import '../../domain/repositories/trivia_repository.dart';
+import '../datasources/trivia_local_datasource.dart';
+
+class TriviaRepositoryImpl implements TriviaRepository {
+  TriviaRepositoryImpl(this._local);
+
+  final TriviaLocalDataSource _local;
+
+  @override
+  Future<List<TriviaPokemon>> obtenerPokemon() async {
+    final filas = await _local.pokemonConImagen();
+
+    // Se le pregunta a la cache por todos los sprites a la vez
+    // Future.wait devuelve los resultados en el mismo orden que las filas
+    final archivos = await Future.wait(
+      filas.map((f) => CacheImagenes.gestor.getFileFromCache(f.imageUrl!)),
+    );
+
+    final lista = <TriviaPokemon>[];
+    for (var i = 0; i < filas.length; i++) {
+      lista.add(
+        TriviaPokemon(
+          id: filas[i].id,
+          name: filas[i].name,
+          imageUrl: filas[i].imageUrl!,
+          imageCached: archivos[i] != null,
+        ),
+      );
+    }
+    return lista;
+  }
+
+  @override
+  Future<void> guardarPartida(TriviaResult resultado, List<TriviaAnswer> respuestas) {
+    return _local.guardarPartida(resultado, respuestas);
+  }
+
+  @override
+  Stream<List<TriviaResult>> observarRanking({int limite = 10}) {
+    return _local.observarRanking(limite).map((filas) {
+      return filas.map((f) {
+        return TriviaResult(
+          id: f.id,
+          score: f.score,
+          correctAnswers: f.correctAnswers,
+          bestStreak: f.bestStreak,
+          playedAt: f.playedAt,
+        );
+      }).toList();
+    });
+  }
+
+  @override
+  Stream<TriviaStats> observarEstadisticas() {
+    return _local.observarEstadisticas();
+  }
+}
