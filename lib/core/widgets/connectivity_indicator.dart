@@ -4,14 +4,19 @@ import '../network/connectivity_monitor.dart';
 import '../network/connectivity_status.dart';
 
 /// Muestra el estado de la conexion con texto, iconos y color
+/// Debajo muestra de donde vienen los datos y cuando se actualizaron (IND-04)
 /// Escucha el stream del monitor y vuelve a dibujarlo cada vez que el estado cambia
 class ConnectivityIndicator extends StatelessWidget {
   const ConnectivityIndicator({
     super.key,
     required this.monitor,
+    this.ultimaActualizacion,
   });
 
   final ConnectivityMonitor monitor;
+
+  // ultima sincronizacion exitosa, null si nunca se ha sincronizado
+  final DateTime? ultimaActualizacion;
 
   @override
   Widget build(BuildContext context) {
@@ -53,27 +58,39 @@ class ConnectivityIndicator extends StatelessWidget {
             color = Colors.blue.shade300;
         }
 
+        // Con la API disponible los datos se estan actualizando desde PokeAPI
+        // Sin ella, lo que se ve es lo guardado en la base local
+        final hayApi = estado == ConnectivityStatus.conectado ||
+            estado == ConnectivityStatus.sincronizando;
+        final procedencia = hayApi ? 'Datos remotos' : 'Datos locales';
+        final vigencia = ultimaActualizacion == null
+            ? 'sin sincronizar'
+            : _formatearHora(ultimaActualizacion!);
+
         return Semantics(
-          label: 'Estado de conexión: $mensaje',
+          label: 'Estado de conexión: $mensaje. $procedencia, actualizado $vigencia',
           // El lector de pantalla lee el cambio de estado sin que el usuario toque nada
           liveRegion: true,
           // Evita que el lector de pantalla lea también el texto de adentro
           excludeSemantics: true,
-          child: Row(
+          child: Column(
             mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Icon(
-                icono,
-                color: color,
-                size: 18,
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icono, color: color, size: 18),
+                  const SizedBox(width: 6),
+                  Text(
+                    mensaje,
+                    style: TextStyle(color: color, fontSize: 12),
+                  ),
+                ],
               ),
-              const SizedBox(width: 6),
               Text(
-                mensaje,
-                style: TextStyle(
-                  color: color,
-                  fontSize: 12,
-                ),
+                '$procedencia · $vigencia',
+                style: TextStyle(color: color, fontSize: 10),
               ),
             ],
           ),
@@ -81,4 +98,15 @@ class ConnectivityIndicator extends StatelessWidget {
       },
     );
   }
+}
+
+// Muestra solo la hora si es de hoy, y el dia y la hora si es de otro dia
+String _formatearHora(DateTime fecha) {
+  String dosDigitos(int n) => n.toString().padLeft(2, '0');
+  final hora = '${dosDigitos(fecha.hour)}:${dosDigitos(fecha.minute)}';
+  final ahora = DateTime.now();
+  final esHoy = fecha.year == ahora.year &&
+      fecha.month == ahora.month &&
+      fecha.day == ahora.day;
+  return esHoy ? hora : '${dosDigitos(fecha.day)}/${dosDigitos(fecha.month)} $hora';
 }

@@ -34,6 +34,10 @@ abstract class PokemonRepository {
   // Estado del sync, se actualiza solo cuando cambia
   Stream<SyncState> observarEstadoSincronizacion();
 
+  // Fecha de la ultima sincronizacion exitosa
+  // null si nunca se ha sincronizado
+  Stream<DateTime?> observarUltimaActualizacion();
+
   Future<void> actualizarCatalogo();
 
   Future<void> obtenerSiguientePagina();

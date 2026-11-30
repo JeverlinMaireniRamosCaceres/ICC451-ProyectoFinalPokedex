@@ -55,6 +55,13 @@ class PokemonRepositoryImpl implements PokemonRepository {
         .map((m) => _aSyncState(m?.status));
   }
 
+  @override
+  Stream<DateTime?> observarUltimaActualizacion() {
+    return _local
+        .observarMetadatosSincronizacion(PokemonSyncCoordinator.claveRecurso)
+        .map((m) => m?.lastSuccessAt);
+  }
+
   // El string de la base se traduce al enum del dominio
   SyncState _aSyncState(String? estado) {
     return switch (estado) {

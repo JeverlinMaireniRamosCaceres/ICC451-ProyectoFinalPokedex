@@ -173,6 +173,12 @@ final syncStateProvider = StreamProvider<SyncState>((ref) {
   return ref.watch(pokemonRepositoryProvider).observarEstadoSincronizacion();
 });
 
+// Fecha de la ultima sincronizacion exitosa del catalogo
+// La usa el indicador para mostrar que tan recientes son los datos (IND-04)
+final ultimaActualizacionProvider = StreamProvider<DateTime?>((ref) {
+  return ref.watch(pokemonRepositoryProvider).observarUltimaActualizacion();
+});
+
 // Convierte el resultado del Stream en los 4 estados de la pantalla
 final catalogStateProvider = Provider<CatalogState>((ref) {
   final catalogo = ref.watch(catalogStreamProvider);

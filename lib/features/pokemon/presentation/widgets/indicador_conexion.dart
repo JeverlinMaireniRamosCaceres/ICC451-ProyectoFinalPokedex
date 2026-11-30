@@ -15,6 +15,7 @@ class IndicadorConexion extends ConsumerWidget {
       padding: const EdgeInsets.only(right: 16),
       child: ConnectivityIndicator(
         monitor: ref.watch(connectivityMonitorProvider),
+        ultimaActualizacion: ref.watch(ultimaActualizacionProvider).value,
       ),
     );
   }
