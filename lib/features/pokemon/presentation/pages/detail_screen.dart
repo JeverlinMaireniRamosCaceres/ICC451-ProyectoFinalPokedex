@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
+import '../../domain/entities/pokemon_stat.dart';
 import '../../domain/entities/pokemon.dart';
 import '../../domain/entities/pokemon_detail.dart';
 import '../providers/pokemon_providers.dart';
@@ -48,10 +48,13 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
   Widget build(BuildContext context) {
     // El detalle del Pokémon original trae la lista de formas
     final base = ref.watch(detalleProvider(widget.pokemon.id)).value;
+    // Sube cuando regresa la conexión, para que la imagen vuelva a intentar cargar
+    final reintentoImagen = ref.watch(conexionRecuperadaProvider);
 
     // Si no se eligió otra forma es el mismo provider de arriba, no se pide dos veces
     final idActual = _formaElegida ?? widget.pokemon.id;
     final detalleActual = ref.watch(detalleProvider(idActual)).value;
+
 
     final esOriginal = idActual == widget.pokemon.id;
     // Mientras la forma elegida no esté descargada se deja la cabecera original
@@ -59,9 +62,21 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
         ? widget.pokemon
         : _pokemonDeForma(detalleActual);
 
+    // Online-preferred: si el detalle ya se descargó de la API, sus estadísticas van primero
+    // Si todavía no, y es el Pokémon original, se usan las de la tabla local del catálogo
+    // Las formas no están en el catálogo, sus estadísticas solo salen de su detalle
+    final locales =
+        ref.watch(estadisticasProvider(widget.pokemon.id)).value ??
+            const <PokemonStat>[];
+    final deDetalle = detalleActual?.estadisticas ?? const <PokemonStat>[];
+    final estadisticas = deDetalle.isNotEmpty
+        ? deDetalle
+        : (esOriginal ? locales : const <PokemonStat>[]);
+
     return DetailPage(
       pokemon: pokemon,
       detalle: detalleActual,
+      reintentoImagen: reintentoImagen,
       etiquetaHero: widget.etiquetaHero,
       formas: (base ?? detalleActual)?.formas ?? const <PokemonForm>[],
       nombreBase: widget.pokemon.name,
@@ -70,6 +85,8 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
       alElegirForma: (id) => setState(() => _formaElegida = id),
       esShiny: _shiny,
       alCambiarShiny: (valor) => setState(() => _shiny = valor),
+      idBase: widget.pokemon.id,
+      estadisticas: estadisticas,
     );
   }
 }

@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../../../core/database/app_database.dart';
+import '../../../../core/providers/database_provider.dart';
 import '../../../../core/errors/failure.dart';
+import '../../../../core/providers/preferencias_provider.dart';
 import '../../data/datasources/local/pokemon_local_datasource.dart';
 import '../../data/datasources/remote/pokemon_remote_datasource.dart';
 import '../../data/repositories/pokemon_repository_impl.dart';
@@ -13,14 +13,9 @@ import '../../data/sync/pokemon_sync_coordinator.dart';
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import '../../domain/entities/pokemon_detail.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import '../../../../core/network/connectivity_status.dart';
+import '../../domain/entities/pokemon_stat.dart';
 
-// Una sola base para toda la app, se cierra cuando ya nadie la usa
-final appDatabaseProvider = Provider<AppDatabase>((ref) {
-  final db = AppDatabase();
-  ref.onDispose(db.close);
-  return db;
-});
 
 final pokemonLocalDataSourceProvider = Provider<PokemonLocalDataSource>((ref) {
   return PokemonLocalDataSource(ref.watch(appDatabaseProvider));
@@ -49,13 +44,6 @@ final pokemonRepositoryProvider = Provider<PokemonRepository>((ref) {
     local: ref.watch(pokemonLocalDataSourceProvider),
     coordinadorSincronizacion: ref.watch(pokemonSyncCoordinatorProvider),
   );
-});
-
-// Preferencias guardadas en el telefono
-// Se cargan en main antes de abrir la app y se pasan con overrideWithValue
-// Aqui lanza error para que no se use sin haberlas cargado
-final preferenciasProvider = Provider<SharedPreferences>((ref) {
-  throw UnimplementedError('Las preferencias se cargan en main');
 });
 
 // Guarda el texto de busqueda
@@ -225,10 +213,51 @@ final connectivityMonitorProvider = Provider<ConnectivityMonitor>((ref) {
   return monitor;
 });
 
-// Detalle de un Pokemon por su id
+// Hay conexión útil si la API responde, aunque se esté sincronizando
+bool _hayConexion(ConnectivityStatus estado) {
+  return estado == ConnectivityStatus.conectado ||
+      estado == ConnectivityStatus.sincronizando;
+}
+
+// Cuenta las veces que volvió la conexión con la API
+// Quien lo observa se vuelve a ejecutar cuando sube el número
+// Sirve para reintentar lo que falló sin conexión, como el detalle y las imágenes
+class ConexionRecuperadaNotifier extends Notifier<int> {
+  @override
+  int build() {
+    final monitor = ref.watch(connectivityMonitorProvider);
+    var habiaConexion = _hayConexion(monitor.estadoActual);
+
+    // Solo cuenta el paso de sin conexión a con conexión
+    // El cambio entre conectado y sincronizando no es una recuperación
+    final suscripcion = monitor.flujoEstado.listen((estado) {
+      final hayConexion = _hayConexion(estado);
+      if (hayConexion && !habiaConexion) state = state + 1;
+      habiaConexion = hayConexion;
+    });
+    ref.onDispose(suscripcion.cancel);
+
+    return 0;
+  }
+}
+
+final conexionRecuperadaProvider =
+NotifierProvider<ConexionRecuperadaNotifier, int>(
+  ConexionRecuperadaNotifier.new,
+);
+
+/// Detalle de un Pokemon por su id
 // Muestra lo que ya este guardado en la base y al mismo tiempo pide
 // la version de la API, cuando llega se guarda y la pantalla se actualiza sola
-final detalleProvider = StreamProvider.family<PokemonDetail?, int>((ref, id) {
+// autoDispose: al salir de la pantalla se libera, y al volver a entrar se vuelve a pedir
+// Si no, la descarga solo correria la primera vez y fallaria para siempre si fue sin conexion
+final detalleProvider = StreamProvider.autoDispose.family<PokemonDetail?, int>((
+    ref,
+    id,
+    ) {
+  // Al observarlo, el detalle se vuelve a pedir cuando regresa la conexión
+  ref.watch(conexionRecuperadaProvider);
+
   final repositorio = ref.watch(pokemonRepositoryProvider);
 
   unawaited(
@@ -240,9 +269,37 @@ final detalleProvider = StreamProvider.family<PokemonDetail?, int>((ref, id) {
   return repositorio.observarDetalle(id);
 });
 
+// Estadísticas base de un Pokemon, leídas de su tabla local
+// Así se ven sin conexión aunque el detalle todavía no se haya descargado
+final estadisticasProvider = StreamProvider.autoDispose
+    .family<List<PokemonStat>, int>((ref, id) {
+  return ref.watch(pokemonRepositoryProvider).observarEstadisticas(id);
+});
+
 // true mientras no se haya descargado todo el catalogo
 // Sirve para avisar que la busqueda y los filtros solo incluyen lo descargado
 final catalogoParcialProvider = Provider<bool>((ref) {
   final estado = ref.watch(syncStateProvider).value;
   return estado != SyncState.completo;
+});
+
+// Ids de los favoritos, cada corazón mira si su id está aquí
+// Así marcar un favorito no vuelve a emitir toda la lista del catálogo
+final idsFavoritosProvider = StreamProvider<Set<int>>((ref) {
+  return ref.watch(pokemonRepositoryProvider).observarIdsFavoritos();
+});
+
+// Pokémon favoritos para su pantalla, del más reciente al más antiguo
+final favoritosStreamProvider = StreamProvider<List<Pokemon>>((ref) {
+  return ref.watch(pokemonRepositoryProvider).observarFavoritos();
+});
+
+// Descarga el detalle de los favoritos que todavía no lo tienen guardado
+// Corre al crearse y cada vez que regresa la conexión, porque observa el contador
+// Así un favorito marcado sin conexión se completa solo cuando vuelve internet
+final sincronizacionFavoritosProvider = Provider<void>((ref) {
+  ref.watch(conexionRecuperadaProvider);
+  unawaited(
+    ref.watch(pokemonRepositoryProvider).sincronizarDetallesFavoritos(),
+  );
 });

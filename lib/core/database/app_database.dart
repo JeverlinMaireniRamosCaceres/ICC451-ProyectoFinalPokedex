@@ -6,7 +6,7 @@ import 'tables/detail_tables.dart';
 // el control de la sincronizacion y los datos del usuario
 import 'tables/catalog_tables.dart';
 import 'tables/sync_tables.dart';
-import 'tables/user_tables.dart';
+import 'tables/user_data_tables.dart';
 
 part 'app_database.g.dart';
 
@@ -21,17 +21,19 @@ part 'app_database.g.dart';
     Favorites,
     SyncMetadata,
     PokemonDetails,
+    TriviaResults,
+    TriviaAnswers,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   // Crea la base de datos en el telefono, pone el nombre de pokedex
   AppDatabase([QueryExecutor? executor])
-    : super(executor ?? driftDatabase(name: 'pokedex'));
+      : super(executor ?? driftDatabase(name: 'pokedex'));
 
   // Es la version de la estructura de las tablas
   // Si cambia una tabla, se sube la version y se escribe una migracion
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   // Que hacer cuando la app ya tenia una base con una version anterior
   @override
@@ -41,7 +43,12 @@ class AppDatabase extends _$AppDatabase {
       if (desde < 2) {
         await m.createTable(pokemonDetails);
       }
+      // la version 3 agrega las tablas de la trivia
+      // primero los resultados, porque las respuestas apuntan a ellos
+      if (desde < 3) {
+        await m.createTable(triviaResults);
+        await m.createTable(triviaAnswers);
+      }
     },
   );
-
 }
