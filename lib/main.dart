@@ -8,6 +8,8 @@ import 'features/pokemon/presentation/providers/pokemon_providers.dart';
 import 'core/network/connectivity_status.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'core/providers/preferencias_provider.dart';
+
 Future<void> main() async {
 
   // Prepara Flutter antes de usar la base de datos y los otros paquetes

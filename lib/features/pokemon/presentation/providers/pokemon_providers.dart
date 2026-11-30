@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../../../core/database/app_database.dart';
+import '../../../../core/providers/database_provider.dart';
 import '../../../../core/errors/failure.dart';
+import '../../../../core/providers/preferencias_provider.dart';
 import '../../data/datasources/local/pokemon_local_datasource.dart';
 import '../../data/datasources/remote/pokemon_remote_datasource.dart';
 import '../../data/repositories/pokemon_repository_impl.dart';
@@ -13,15 +13,9 @@ import '../../data/sync/pokemon_sync_coordinator.dart';
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import '../../domain/entities/pokemon_detail.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../core/network/connectivity_status.dart';
 import '../../domain/entities/pokemon_stat.dart';
-// Una sola base para toda la app, se cierra cuando ya nadie la usa
-final appDatabaseProvider = Provider<AppDatabase>((ref) {
-  final db = AppDatabase();
-  ref.onDispose(db.close);
-  return db;
-});
+
 
 final pokemonLocalDataSourceProvider = Provider<PokemonLocalDataSource>((ref) {
   return PokemonLocalDataSource(ref.watch(appDatabaseProvider));
@@ -50,13 +44,6 @@ final pokemonRepositoryProvider = Provider<PokemonRepository>((ref) {
     local: ref.watch(pokemonLocalDataSourceProvider),
     coordinadorSincronizacion: ref.watch(pokemonSyncCoordinatorProvider),
   );
-});
-
-// Preferencias guardadas en el telefono
-// Se cargan en main antes de abrir la app y se pasan con overrideWithValue
-// Aqui lanza error para que no se use sin haberlas cargado
-final preferenciasProvider = Provider<SharedPreferences>((ref) {
-  throw UnimplementedError('Las preferencias se cargan en main');
 });
 
 // Guarda el texto de busqueda
