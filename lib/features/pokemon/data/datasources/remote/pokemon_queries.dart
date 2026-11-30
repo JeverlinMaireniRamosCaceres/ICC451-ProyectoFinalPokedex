@@ -53,11 +53,14 @@ query CatalogoPokemon($limit: Int!, $offset: Int!) {
 // Query del detalle de un Pokemon
 // Se pide por id, sirve tambien para las formas porque cada forma tiene su propio id
 // Trae nombre, tipos, imagenes y estadisticas porque las formas no estan en el catalogo
+// pokemon_species_id, is_default y generation_id se usan para restaurar la fila del catalogo
 const String detallePokemonQuery = r'''
 query DetallePokemon($id: Int!) {
   pokemon(where: { id: { _eq: $id } }) {
     id
     name
+    pokemon_species_id
+    is_default
     height
     weight
     pokemontypes(order_by: { slot: asc }) {
@@ -90,6 +93,7 @@ query DetallePokemon($id: Int!) {
       versiongroup { name }
     }
     pokemonspecy {
+      generation_id
       pokemonegggroups {
         egggroup { name }
       }
