@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../core/widgets/empty_state.dart';
 import '../features/pokemon/presentation/pages/catalog_screen.dart';
-import '../core/widgets/indicador_conexion.dart';
 import '../features/pokemon/presentation/pages/favorites_screen.dart';
+import '../features/trivia/presentation/pages/trivia_screen.dart';
 
 // Pantalla principal, tiene la barra de abajo y las pestañas
 class MainScreen extends StatefulWidget {
@@ -26,7 +25,7 @@ class _MainScreenState extends State<MainScreen> {
         children: const [
           CatalogScreen(),
           FavoritesScreen(),
-          _Proximamente(titulo: 'Trivia'),
+          TriviaScreen(),
         ],
       ),
       bottomNavigationBar: NavigationBar(
@@ -50,27 +49,6 @@ class _MainScreenState extends State<MainScreen> {
           ),
         ],
       ),
-    );
-  }
-}
-
-// Pantalla temporal, se reemplaza cuando se construya cada sección
-class _Proximamente extends StatelessWidget {
-  const _Proximamente({required this.titulo});
-
-  final String titulo;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          titulo,
-          style: const TextStyle(fontWeight: FontWeight.w800),
-        ),
-        actions: const [IndicadorConexion()]
-      ),
-      body: const EmptyState(mensaje: 'Esta sección estará disponible pronto'),
     );
   }
 }

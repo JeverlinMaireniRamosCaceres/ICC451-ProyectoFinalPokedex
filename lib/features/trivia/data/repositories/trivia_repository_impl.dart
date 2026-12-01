@@ -1,8 +1,11 @@
+import 'package:flutter/foundation.dart';
+
 import '../../../../core/cache/cache_imagenes.dart';
 import '../../domain/entities/trivia_answer.dart';
 import '../../domain/entities/trivia_pokemon.dart';
 import '../../domain/entities/trivia_result.dart';
 import '../../domain/entities/trivia_stats.dart';
+import '../../domain/reglas_trivia.dart';
 import '../../domain/repositories/trivia_repository.dart';
 import '../datasources/trivia_local_datasource.dart';
 
@@ -10,6 +13,10 @@ class TriviaRepositoryImpl implements TriviaRepository {
   TriviaRepositoryImpl(this._local);
 
   final TriviaLocalDataSource _local;
+
+  // Precarga en curso, si se pide otra mientras corre se devuelve la misma
+  // Asi nunca hay dos descargas a la vez (RNF-RES-03)
+  Future<void>? _precargando;
 
   @override
   Future<List<TriviaPokemon>> obtenerPokemon() async {
@@ -33,6 +40,42 @@ class TriviaRepositoryImpl implements TriviaRepository {
       );
     }
     return lista;
+  }
+
+  @override
+  Future<void> precargarImagenes() {
+    return _precargando ??= _descargarImagenes().whenComplete(() {
+      _precargando = null;
+    });
+  }
+
+  Future<void> _descargarImagenes() async {
+    final todos = await obtenerPokemon();
+
+    final faltan = <TriviaPokemon>[];
+    var guardadas = 0;
+    for (final p in todos) {
+      if (p.imageCached) {
+        guardadas++;
+      } else {
+        faltan.add(p);
+      }
+    }
+
+    // Si ya hay material suficiente no se gastan datos
+    if (guardadas >= ReglasTrivia.imagenesPorPrecarga) return;
+
+    // Una a una, para no saturar la red mientras el catalogo tambien sincroniza
+    faltan.shuffle();
+    for (final p in faltan.take(ReglasTrivia.imagenesPorPrecarga - guardadas)) {
+      try {
+        await CacheImagenes.gestor.getSingleFile(p.imageUrl);
+      } catch (e) {
+        debugPrint('[Trivia] Precarga detenida $e');
+        return;
+      }
+    }
+    debugPrint('[Trivia] Precarga terminada');
   }
 
   @override
