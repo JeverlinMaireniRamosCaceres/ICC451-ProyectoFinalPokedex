@@ -9,6 +9,7 @@ import 'core/network/connectivity_status.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/providers/preferencias_provider.dart';
+import 'core/providers/conectividad_providers.dart';
 
 Future<void> main() async {
 

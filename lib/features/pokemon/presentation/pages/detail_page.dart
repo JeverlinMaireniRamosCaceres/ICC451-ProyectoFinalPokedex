@@ -9,7 +9,7 @@ import '../widgets/detalle/panel_estadisticas.dart';
 import '../widgets/detalle/panel_evolucion.dart';
 import '../widgets/detalle/panel_habilidades.dart';
 import '../widgets/detalle/panel_matchups.dart';
-import '../widgets/indicador_conexion.dart';
+import '../../../../core/widgets/indicador_conexion.dart';
 import '../widgets/detalle/chip_opcion.dart';
 import '../widgets/detalle/panel_detalle.dart';
 import '../widgets/detalle/panel_movimientos.dart';

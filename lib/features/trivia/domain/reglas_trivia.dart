@@ -1,3 +1,8 @@
+import 'dart:math';
+
+import 'entities/trivia_pokemon.dart';
+import 'entities/trivia_question.dart';
+
 // Reglas de la trivia, son los valores que se documentan en el README
 // Estan juntas para que cambiar una regla sea cambiar una sola linea
 class ReglasTrivia {
@@ -10,6 +15,9 @@ class ReglasTrivia {
   // Umbral de RF-TRV-05: Pokemon con imagen guardada necesarios para jugar
   // Es igual a las preguntas porque en una partida no se repite ningun Pokemon
   static const minimoPokemon = preguntasPorPartida;
+
+  // Con conexion, se asegura tener al menos estas imagenes guardadas
+  static const imagenesPorPrecarga = 30;
 
   static const puntosPorAcierto = 100;
   static const bonusMaximo = 50;
@@ -35,5 +43,29 @@ class ReglasTrivia {
       if (actual > mejor) mejor = actual;
     }
     return mejor;
+  }
+
+  // Arma las preguntas de una partida, null si no hay datos suficientes
+  // La silueta sale de un Pokemon con imagen guardada, para que funcione sin conexion
+  // Las opciones incorrectas pueden ser cualquier Pokemon, solo se muestra su nombre
+  static List<TriviaQuestion>? armarPreguntas(
+      List<TriviaPokemon> todos,
+      Random azar,
+      ) {
+    final conImagen = todos.where((p) => p.imageCached).toList()..shuffle(azar);
+    if (conImagen.length < minimoPokemon) return null;
+
+    final preguntas = <TriviaQuestion>[];
+    for (final pokemon in conImagen.take(preguntasPorPartida)) {
+      // Un Set evita que una opcion incorrecta salga dos veces
+      final incorrectas = <String>{};
+      while (incorrectas.length < opcionesPorPregunta - 1) {
+        final otro = todos[azar.nextInt(todos.length)];
+        if (otro.name != pokemon.name) incorrectas.add(otro.name);
+      }
+      final opciones = [pokemon.name, ...incorrectas]..shuffle(azar);
+      preguntas.add(TriviaQuestion(pokemon: pokemon, options: opciones));
+    }
+    return preguntas;
   }
 }

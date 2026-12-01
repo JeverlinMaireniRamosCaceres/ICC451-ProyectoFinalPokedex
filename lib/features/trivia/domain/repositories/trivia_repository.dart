@@ -10,6 +10,10 @@ abstract class TriviaRepository {
   // indicando cuales ya tienen la imagen guardada
   Future<List<TriviaPokemon>> obtenerPokemon();
 
+  // Con conexion, descarga sprites al azar hasta tener material para jugar offline
+  // Se detiene en el primer error, por ejemplo si se fue la conexion
+  Future<void> precargarImagenes();
+
   // Guarda la partida y sus respuestas juntas
   Future<void> guardarPartida(TriviaResult resultado, List<TriviaAnswer> respuestas);
 

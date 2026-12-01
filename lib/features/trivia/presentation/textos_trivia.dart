@@ -1,3 +1,5 @@
+import '../domain/entities/trivia_stats.dart';
+
 // Idiomas disponibles en la trivia (RF-TRV-06)
 // Solo la trivia es bilingue, el resto de la app queda en español
 enum IdiomaTrivia { es, en }
@@ -40,6 +42,7 @@ class TextosTrivia {
   String get reintentar => _en ? 'Try again' : 'Reintentar';
 
   // Pregunta
+  String get abandonar => _en ? 'Quit game' : 'Abandonar partida';
   String get quienEs => _en ? "Who's that Pokémon?" : '¿Quién es este Pokémon?';
   String get puntos => _en ? 'Score' : 'Puntos';
   String get pregunta => _en ? 'Question' : 'Pregunta';
@@ -75,19 +78,21 @@ class TextosTrivia {
   String get desbloqueado => _en ? 'Unlocked' : 'Desbloqueado';
   String get bloqueado => _en ? 'Locked' : 'Bloqueado';
 
-  // Logros (umbrales documentados en el README, RF-TRV-04)
-  String get primeraPartidaTitulo => _en ? 'First steps' : 'Primeros pasos';
-  String get primeraPartidaDescripcion =>
-      _en ? 'Play your first game' : 'Juega tu primera partida';
-  String get rachaTitulo => _en ? 'On a roll' : 'En racha';
-  String get rachaDescripcion => _en
-      ? 'Get 5 right in a row in one game'
-      : 'Acierta 5 seguidas en una partida';
-  String get perfectaTitulo => _en ? 'Perfect game' : 'Partida perfecta';
-  String get perfectaDescripcion => _en
-      ? 'Get all 10 right in one game'
-      : 'Acierta las 10 de una partida';
-  String get veteranoTitulo => _en ? 'Veteran' : 'Veterano';
-  String get veteranoDescripcion =>
-      _en ? 'Play 10 games' : 'Juega 10 partidas';
+  // Logros (umbrales en ReglasTrivia, documentados en el README)
+  String tituloLogro(TriviaAchievement logro) => switch (logro) {
+    TriviaAchievement.primeraPartida => _en ? 'First steps' : 'Primeros pasos',
+    TriviaAchievement.enRacha => _en ? 'On a roll' : 'En racha',
+    TriviaAchievement.partidaPerfecta => _en ? 'Perfect game' : 'Partida perfecta',
+    TriviaAchievement.veterano => _en ? 'Veteran' : 'Veterano',
+  };
+
+  String descripcionLogro(TriviaAchievement logro) => switch (logro) {
+    TriviaAchievement.primeraPartida =>
+    _en ? 'Play your first game' : 'Juega tu primera partida',
+    TriviaAchievement.enRacha =>
+    _en ? 'Get 5 right in a row in one game' : 'Acierta 5 seguidas en una partida',
+    TriviaAchievement.partidaPerfecta =>
+    _en ? 'Get all 10 right in one game' : 'Acierta las 10 de una partida',
+    TriviaAchievement.veterano => _en ? 'Play 10 games' : 'Juega 10 partidas',
+  };
 }
