@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/providers/conectividad_providers.dart';
 import '../providers/pokemon_providers.dart';
 import 'catalog_page.dart';
 import '../../../../core/errors/failure.dart';

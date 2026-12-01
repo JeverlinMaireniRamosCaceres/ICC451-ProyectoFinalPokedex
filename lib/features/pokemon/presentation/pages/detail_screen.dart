@@ -5,6 +5,7 @@ import '../../domain/entities/pokemon.dart';
 import '../../domain/entities/pokemon_detail.dart';
 import '../providers/pokemon_providers.dart';
 import 'detail_page.dart';
+import '../../../../core/providers/conectividad_providers.dart';
 
 // Lee el detalle guardado y se lo pasa a DetailPage
 // Guarda la forma elegida, que solo importa mientras esta pantalla está abierta

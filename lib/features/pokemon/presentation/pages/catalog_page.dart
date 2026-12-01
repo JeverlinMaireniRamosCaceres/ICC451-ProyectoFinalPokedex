@@ -11,6 +11,7 @@ import '../../../../core/widgets/sakura.dart';
 import '../../domain/repositories/pokemon_repository.dart';
 import '../../domain/type_effectiveness.dart';
 import '../widgets/rejilla_pokemon.dart';
+import '../../../../core/providers/conectividad_providers.dart';
 
 // Pantalla del catálogo, solo dibuja según el estado que recibe
 class CatalogPage extends StatelessWidget {
