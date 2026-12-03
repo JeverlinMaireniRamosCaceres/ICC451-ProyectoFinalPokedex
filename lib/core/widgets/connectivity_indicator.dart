@@ -73,26 +73,38 @@ class ConnectivityIndicator extends StatelessWidget {
           liveRegion: true,
           // Evita que el lector de pantalla lea también el texto de adentro
           excludeSemantics: true,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Row(
+          // Con texto grande el indicador se achica para caber en la barra (RNF-ACC-04)
+          // Con texto normal no cambia nada, porque ya cabe
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: MediaQuery.sizeOf(context).width * 0.55,
+              maxHeight: kToolbarHeight,
+            ),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerRight,
+              child: Column(
                 mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Icon(icono, color: color, size: 18),
-                  const SizedBox(width: 6),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(icono, color: color, size: 18),
+                      const SizedBox(width: 6),
+                      Text(
+                        mensaje,
+                        style: TextStyle(color: color, fontSize: 12),
+                      ),
+                    ],
+                  ),
                   Text(
-                    mensaje,
-                    style: TextStyle(color: color, fontSize: 12),
+                    '$procedencia · $vigencia',
+                    style: TextStyle(color: color, fontSize: 10),
                   ),
                 ],
               ),
-              Text(
-                '$procedencia · $vigencia',
-                style: TextStyle(color: color, fontSize: 10),
-              ),
-            ],
+            ),
           ),
         );
       },

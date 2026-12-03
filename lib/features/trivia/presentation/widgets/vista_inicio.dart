@@ -6,6 +6,9 @@ import '../../domain/entities/trivia_stats.dart';
 import '../../domain/reglas_trivia.dart';
 import '../textos_trivia.dart';
 
+// Cuantas partidas del ranking se ven en la pantalla, el resto va en la hoja
+const _filasVisibles = 3;
+
 // Inicio de la trivia: boton jugar, ranking local y logros
 class VistaInicio extends StatelessWidget {
   const VistaInicio({
@@ -54,14 +57,25 @@ class VistaInicio extends StatelessWidget {
           _Titulo(textos.ranking),
           if (ranking.isEmpty)
             Text(textos.sinPartidas, style: estilos.bodyMedium)
-          else
-            ...ranking.asMap().entries.map((e) {
+          else ...[
+            // En pantalla solo las mejores, el resto se ve en la hoja
+            ...ranking.take(_filasVisibles).toList().asMap().entries.map((e) {
               return _FilaRanking(
                 posicion: e.key + 1,
                 resultado: e.value,
                 textos: textos,
               );
             }),
+            // El boton solo aparece si hay partidas que no caben en pantalla
+            if (ranking.length > _filasVisibles)
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  onPressed: () => _abrirRankingCompleto(context),
+                  child: Text(textos.verTodas(ranking.length)),
+                ),
+              ),
+          ],
           const SizedBox(height: 24),
           _Titulo(textos.logros),
           ...TriviaAchievement.values.map((logro) {
@@ -72,6 +86,58 @@ class VistaInicio extends StatelessWidget {
             );
           }),
         ],
+      ),
+    );
+  }
+
+  void _abrirRankingCompleto(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      backgroundColor: context.colores.surface,
+      builder: (_) => _HojaRanking(ranking: ranking, textos: textos),
+    );
+  }
+}
+
+// Ranking completo en una hoja, con scroll propio para que crezca sin alargar la pantalla
+class _HojaRanking extends StatelessWidget {
+  const _HojaRanking({required this.ranking, required this.textos});
+
+  final List<TriviaResult> ranking;
+  final TextosTrivia textos;
+
+  @override
+  Widget build(BuildContext context) {
+    // La hoja crece con la lista pero nunca pasa del 80% de la pantalla
+    final altoMaximo = MediaQuery.sizeOf(context).height * 0.8;
+
+    return SafeArea(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: altoMaximo),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: _Titulo(textos.ranking),
+            ),
+            Flexible(
+              child: ListView.builder(
+                shrinkWrap: true,
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                itemCount: ranking.length,
+                itemBuilder: (_, i) => _FilaRanking(
+                  posicion: i + 1,
+                  resultado: ranking[i],
+                  textos: textos,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -160,7 +226,7 @@ class _FilaRanking extends StatelessWidget {
                   Text(
                     _fecha(resultado.playedAt),
                     style: estilos.bodySmall?.copyWith(
-                        color: colores.onSurfaceVariant
+                      color: colores.onSurfaceVariant,
                     ),
                   ),
                 ],
