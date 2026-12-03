@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../core/theme/app_theme.dart';
+import '../../../../../core/theme/colores_tema.dart';
 
 // Pestañas de texto con una linea debajo, para cambiar de seccion en el detalle
 // Son las unicas que se ven asi, los demas selectores usan chips o el control segmentado
@@ -49,6 +49,7 @@ class _Pestana extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colores = context.colores;
     return Semantics(
       button: true,
       selected: elegida,
@@ -64,7 +65,7 @@ class _Pestana extends StatelessWidget {
           decoration: BoxDecoration(
             border: Border(
               bottom: BorderSide(
-                color: elegida ? Paleta.rosa : Paleta.borde,
+                color: elegida ? colores.primary : colores.outline,
                 width: elegida ? 4 : 1,
               ),
             ),
@@ -78,7 +79,7 @@ class _Pestana extends StatelessWidget {
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: elegida ? FontWeight.w800 : FontWeight.w500,
-                color: elegida ? Paleta.rosa : Paleta.textoSecundario,
+                color: elegida ? colores.primary : colores.onSurfaceVariant,
               ),
             ),
           ),

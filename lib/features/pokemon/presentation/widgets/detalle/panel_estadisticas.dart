@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../core/theme/app_theme.dart';
+import '../../../../../core/theme/colores_tema.dart';
 import '../../../../../core/utils/texto.dart';
 import '../../../domain/entities/pokemon_stat.dart';
 import 'panel_detalle.dart';
@@ -23,6 +23,7 @@ class PanelEstadisticas extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colores = context.colores;
     final total = estadisticas.fold<int>(0, (suma, s) => suma + s.baseStat);
 
     return PanelDetalle(
@@ -33,7 +34,7 @@ class PanelEstadisticas extends StatelessWidget {
         children: [
           for (final s in estadisticas)
             _FilaEstadistica(nombre: s.name, valor: s.baseStat),
-          const Divider(color: Paleta.borde, height: 20),
+          Divider(color: colores.outline, height: 20),
           MergeSemantics(
             child: Row(
               children: [
@@ -68,6 +69,7 @@ class _FilaEstadistica extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colores = context.colores;
     final fraccion = (valor / _maximo).clamp(0.0, 1.0);
     final porcentaje = (fraccion * 100).round();
     final etiqueta = nombresEstadisticas[nombre] ?? capitalizar(nombre);
@@ -100,8 +102,8 @@ class _FilaEstadistica extends StatelessWidget {
               builder: (_, progreso, _) => LinearProgressIndicator(
                 value: progreso,
                 minHeight: 10,
-                color: Paleta.rosa,
-                backgroundColor: Paleta.fondo,
+                color: colores.primary,
+                backgroundColor:  context.fondo,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_theme.dart';
+import '../../../../core/theme/colores_tema.dart';
 import '../../../../core/utils/texto.dart';
 import '../../domain/reglas_trivia.dart';
 import '../providers/partida_notifier.dart';
@@ -99,19 +99,20 @@ class _Dato extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final estilos = Theme.of(context).textTheme;
+    final colores = context.colores;
 
     return MergeSemantics(
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
-          color: Paleta.superficie,
+          color: colores.surface,
           borderRadius: BorderRadius.circular(6),
-          border: Border.all(color: Paleta.borde),
+          border: Border.all(color: colores.outline),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            ExcludeSemantics(child: Icon(icono, color: Paleta.rosa)),
+            ExcludeSemantics(child: Icon(icono, color: colores.primary)),
             const SizedBox(width: 8),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -139,8 +140,9 @@ class _BarraTiempo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colores = context.colores;
     // En los ultimos 5 segundos cambia a rojo, pero el numero sigue visible
-    final color = segundos <= 5 ? Paleta.error : Paleta.rosa;
+    final color = segundos <= 5 ? colores.error : colores.primary;
 
     return Semantics(
       label: textos.segundosRestantes(segundos),
@@ -156,7 +158,7 @@ class _BarraTiempo extends StatelessWidget {
                 value: segundos / ReglasTrivia.segundosPorPregunta,
                 minHeight: 8,
                 color: color,
-                backgroundColor: Paleta.superficie,
+                backgroundColor: colores.surface,
               ),
             ),
           ),
@@ -199,14 +201,15 @@ class _Opciones extends StatelessWidget {
           spacing: 8,
           runSpacing: 8,
           children: opciones.map((opcion) {
-            return SizedBox(width: ancho, child: _boton(opcion));
+            return SizedBox(width: ancho, child: _boton(context, opcion));
           }).toList(),
         );
       },
     );
   }
 
-  Widget _boton(String opcion) {
+  Widget _boton(BuildContext context, String opcion) {
+    final colores = context.colores;
     final texto = Text(nombreLegible(opcion), textAlign: TextAlign.center);
 
     if (!respondida) {
@@ -218,8 +221,8 @@ class _Opciones extends StatelessWidget {
       return FilledButton.icon(
         onPressed: null,
         style: FilledButton.styleFrom(
-          disabledBackgroundColor: Paleta.rosa,
-          disabledForegroundColor: Paleta.tinta,
+          disabledBackgroundColor: colores.primary,
+          disabledForegroundColor: colores.onPrimary,
         ),
         icon: Icon(Icons.check_circle, semanticLabel: textos.correcto),
         label: texto,
@@ -229,8 +232,8 @@ class _Opciones extends StatelessWidget {
       return OutlinedButton.icon(
         onPressed: null,
         style: OutlinedButton.styleFrom(
-          disabledForegroundColor: Paleta.error,
-          side: const BorderSide(color: Paleta.error, width: 2),
+          disabledForegroundColor: colores.error,
+          side: BorderSide(color: colores.error, width: 2),
         ),
         icon: Icon(Icons.cancel, semanticLabel: textos.incorrecto),
         label: texto,
@@ -249,6 +252,7 @@ class _Retroalimentacion extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colores = context.colores;
     final IconData icono;
     final String mensaje;
     final Color color;
@@ -256,15 +260,15 @@ class _Retroalimentacion extends StatelessWidget {
     if (estado.acerto) {
       icono = Icons.check_circle;
       mensaje = textos.correcto;
-      color = Paleta.rosa;
+      color = colores.primary;
     } else if (estado.elegida == null) {
       icono = Icons.timer_off;
       mensaje = textos.tiempoAgotado;
-      color = Paleta.error;
+      color = colores.error;
     } else {
       icono = Icons.cancel;
       mensaje = textos.incorrecto;
-      color = Paleta.error;
+      color = colores.error;
     }
 
     return Semantics(

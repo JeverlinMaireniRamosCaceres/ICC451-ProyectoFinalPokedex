@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../core/theme/app_theme.dart';
+import '../core/theme/colores_tema.dart';
 import '../core/widgets/indicador_conexion.dart';
 import '../core/widgets/sakura.dart';
 import 'onboarding_page.dart';
@@ -22,6 +22,7 @@ class InicioPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final estilos = Theme.of(context).textTheme;
+    final colores = context.colores;
 
     return Scaffold(
       // El indicador tambien va aqui, es una pantalla principal (IND-01)
@@ -54,8 +55,8 @@ class InicioPage extends StatelessWidget {
               children: [
                 const RamoSakura(),
                 const SizedBox(height: 8),
-                const ExcludeSemantics(
-                  child: Icon(Icons.catching_pokemon, size: 96, color: Paleta.rosa),
+                ExcludeSemantics(
+                  child: Icon(Icons.catching_pokemon, size: 96, color: colores.primary),
                 ),
                 const SizedBox(height: 8),
                 Semantics(
@@ -70,7 +71,7 @@ class InicioPage extends StatelessWidget {
                 Text(
                   'Explora, colecciona y pon a prueba tu conocimiento',
                   textAlign: TextAlign.center,
-                  style: estilos.bodyLarge?.copyWith(color: Paleta.textoSecundario),
+                  style: estilos.bodyLarge?.copyWith(color: colores.onSurfaceVariant),
                 ),
                 const SizedBox(height: 32),
                 _BotonSeccion(
@@ -114,18 +115,19 @@ class _BotonSeccion extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colores = context.colores;
     // Sombra dura desplazada, igual que las tarjetas del catalogo
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(6),
-        boxShadow: const [BoxShadow(color: Paleta.rosa, offset: Offset(4, 4))],
+        boxShadow: [BoxShadow(color: colores.primary, offset: const Offset(4, 4))],
       ),
       child: OutlinedButton(
         onPressed: alTocar,
         style: OutlinedButton.styleFrom(
           // Fondo opaco para que la sombra no se vea a traves del boton
-          backgroundColor: Paleta.superficie,
-          foregroundColor: Paleta.texto,
+          backgroundColor: colores.surface,
+          foregroundColor: colores.onSurface,
           padding: const EdgeInsets.all(12),
         ),
         child: Row(
@@ -133,10 +135,10 @@ class _BotonSeccion extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: Paleta.rosa,
+                color: colores.primary,
                 borderRadius: BorderRadius.circular(6),
               ),
-              child: Icon(icono, color: Paleta.tinta),
+              child: Icon(icono, color: colores.onPrimary),
             ),
             const SizedBox(width: 16),
             // Expanded deja que el texto baje de linea al 200% en vez de desbordarse

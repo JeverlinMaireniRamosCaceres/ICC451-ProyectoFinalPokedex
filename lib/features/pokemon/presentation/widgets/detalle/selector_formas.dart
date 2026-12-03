@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../core/theme/app_theme.dart';
+import '../../../../../core/theme/colores_tema.dart';
 import '../../../../../core/utils/texto.dart';
 import '../../../domain/entities/pokemon_detail.dart';
 import 'chip_opcion.dart';
@@ -39,7 +39,7 @@ class SelectorFormas extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Forma', style: TextStyle(color: Paleta.textoSecundario)),
+          Text('Forma', style: TextStyle(color: context.colores.onSurfaceVariant)),
           const SizedBox(height: 4),
           // Wrap pasa los chips a otra línea si no caben (RNF-ACC-04)
           Wrap(

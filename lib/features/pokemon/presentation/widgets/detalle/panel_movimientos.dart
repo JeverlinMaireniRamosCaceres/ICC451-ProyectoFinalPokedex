@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../core/theme/app_theme.dart';
+import '../../../../../core/theme/colores_tema.dart';
 import '../../../../../core/utils/texto.dart';
 import '../../../domain/entities/pokemon_detail.dart';
 import 'chip_filtro.dart';
@@ -29,7 +29,7 @@ class _PanelMovimientosState extends State<PanelMovimientos> {
   Future<void> _elegirJuego(List<String> juegos, String actual) async {
     final elegido = await showModalBottomSheet<String>(
       context: context,
-      backgroundColor: Paleta.superficie,
+      backgroundColor: context.colores.surface,
       builder: (contexto) => SafeArea(
         child: ListView(
           shrinkWrap: true,
@@ -99,9 +99,9 @@ class _PanelMovimientosState extends State<PanelMovimientos> {
             hijo: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text(
+                Text(
                   'Juego',
-                  style: TextStyle(color: Paleta.textoSecundario),
+                  style: TextStyle(color: context.colores.onSurfaceVariant),
                 ),
                 const SizedBox(height: 4),
                 OutlinedButton.icon(
@@ -110,9 +110,9 @@ class _PanelMovimientosState extends State<PanelMovimientos> {
                   label: Text(nombreJuego(juego)),
                 ),
                 const SizedBox(height: 12),
-                const Text(
+                Text(
                   'Método',
-                  style: TextStyle(color: Paleta.textoSecundario),
+                  style: TextStyle(color: context.colores.onSurfaceVariant),
                 ),
                 const SizedBox(height: 4),
                 Wrap(
@@ -128,9 +128,9 @@ class _PanelMovimientosState extends State<PanelMovimientos> {
                   ],
                 ),
                 const SizedBox(height: 12),
-                const Text(
+                Text(
                   'Orden',
-                  style: TextStyle(color: Paleta.textoSecundario),
+                  style: TextStyle(color: context.colores.onSurfaceVariant),
                 ),
                 const SizedBox(height: 4),
                 Align(
@@ -182,8 +182,8 @@ class _FilaMovimiento extends StatelessWidget {
     return MergeSemantics(
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-        decoration: const BoxDecoration(
-          border: Border(bottom: BorderSide(color: Paleta.borde)),
+        decoration: BoxDecoration(
+          border: Border(bottom: BorderSide(color:context.colores.outline)),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -197,7 +197,7 @@ class _FilaMovimiento extends StatelessWidget {
             const SizedBox(width: 12),
             Text(
               detalle,
-              style: const TextStyle(color: Paleta.textoSecundario),
+              style: TextStyle(color: context.colores.onSurfaceVariant),
             ),
           ],
         ),

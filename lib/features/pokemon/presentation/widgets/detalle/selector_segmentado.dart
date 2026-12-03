@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../core/theme/app_theme.dart';
+import '../../../../../core/theme/colores_tema.dart';
 
 // Una opcion del control segmentado
 class OpcionSegmento<T> {
@@ -30,6 +30,7 @@ class SelectorSegmentado<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colores = context.colores;
     return SegmentedButton<T>(
       segments: [
         for (final o in opciones)
@@ -43,11 +44,11 @@ class SelectorSegmentado<T> extends StatelessWidget {
       // Siempre hay una opcion elegida, por eso no se permite quedar vacio
       onSelectionChanged: (seleccion) => alElegir(seleccion.first),
       style: SegmentedButton.styleFrom(
-        backgroundColor: Paleta.superficie,
-        foregroundColor: Paleta.texto,
-        selectedBackgroundColor: Paleta.rosa,
-        selectedForegroundColor: Paleta.tinta,
-        side: const BorderSide(color: Paleta.borde, width: 2),
+        backgroundColor: colores.surface,
+        foregroundColor: colores.onSurface,
+        selectedBackgroundColor: colores.primary,
+        selectedForegroundColor: colores.onPrimary,
+        side: BorderSide(color: colores.outline, width: 2),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
         textStyle: const TextStyle(fontWeight: FontWeight.w700),
       ),

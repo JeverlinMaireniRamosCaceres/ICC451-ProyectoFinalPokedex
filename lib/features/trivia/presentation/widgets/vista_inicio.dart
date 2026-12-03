@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_theme.dart';
+import '../../../../core/theme/colores_tema.dart';
 import '../../domain/entities/trivia_result.dart';
 import '../../domain/entities/trivia_stats.dart';
 import '../../domain/reglas_trivia.dart';
@@ -24,6 +24,7 @@ class VistaInicio extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final estilos = Theme.of(context).textTheme;
+    final colores = context.colores;
 
     // Scroll por si el texto del sistema esta al 200%
     return SingleChildScrollView(
@@ -41,7 +42,7 @@ class VistaInicio extends StatelessWidget {
               ReglasTrivia.preguntasPorPartida,
               ReglasTrivia.segundosPorPregunta,
             ),
-            style: estilos.bodyMedium?.copyWith(color: Paleta.textoSecundario),
+            style: estilos.bodyMedium?.copyWith(color: colores.onSurfaceVariant),
           ),
           const SizedBox(height: 16),
           FilledButton.icon(
@@ -100,11 +101,13 @@ class _Titulo extends StatelessWidget {
 }
 
 // Caja con el estilo de la app: superficie, borde y esquinas casi rectas
-BoxDecoration _caja() {
+BoxDecoration _caja(BuildContext context) {
+  final colores = context.colores;
+
   return BoxDecoration(
-    color: Paleta.superficie,
+    color: colores.surface,
     borderRadius: BorderRadius.circular(6),
-    border: Border.all(color: Paleta.borde),
+    border: Border.all(color: colores.outline),
   );
 }
 
@@ -129,18 +132,19 @@ class _FilaRanking extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final estilos = Theme.of(context).textTheme;
+    final colores = context.colores;
 
     return MergeSemantics(
       child: Container(
         margin: const EdgeInsets.only(bottom: 8),
         padding: const EdgeInsets.all(12),
-        decoration: _caja(),
+        decoration: _caja(context),
         child: Row(
           children: [
             Text(
               '#$posicion',
               style: estilos.titleMedium?.copyWith(
-                color: Paleta.rosa,
+                color: colores.primary,
                 fontWeight: FontWeight.w800,
               ),
             ),
@@ -156,7 +160,7 @@ class _FilaRanking extends StatelessWidget {
                   Text(
                     _fecha(resultado.playedAt),
                     style: estilos.bodySmall?.copyWith(
-                      color: Paleta.textoSecundario,
+                        color: colores.onSurfaceVariant
                     ),
                   ),
                 ],
@@ -188,14 +192,15 @@ class _FilaLogro extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final estilos = Theme.of(context).textTheme;
-    final color = desbloqueado ? Paleta.rosa : Paleta.borde;
+    final colores = context.colores;
+    final color = desbloqueado ? colores.primary : colores.outline;
 
     // El estado va en icono y en texto, no solo en el color (RNF-ACC-05)
     return MergeSemantics(
       child: Container(
         margin: const EdgeInsets.only(bottom: 8),
         padding: const EdgeInsets.all(12),
-        decoration: _caja(),
+        decoration: _caja(context),
         child: Row(
           children: [
             ExcludeSemantics(

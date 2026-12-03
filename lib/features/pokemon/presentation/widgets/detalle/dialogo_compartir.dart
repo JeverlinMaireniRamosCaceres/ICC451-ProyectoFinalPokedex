@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
-import '../../../../../core/theme/app_theme.dart';
+import '../../../../../core/theme/colores_tema.dart';
 import '../../../../../core/utils/compartir_imagen.dart';
 import '../../../../../core/utils/texto.dart';
 import '../../../domain/entities/pokemon.dart';
@@ -59,7 +59,7 @@ class _DialogoCompartirState extends State<DialogoCompartir> {
   @override
   Widget build(BuildContext context) {
     return Dialog(
-      backgroundColor: Paleta.fondo,
+      backgroundColor: context.fondo,
       insetPadding: const EdgeInsets.all(16),
       // Scroll por si el texto del sistema está al 200%
       child: SingleChildScrollView(

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../core/theme/app_theme.dart';
+import '../../../../../core/theme/colores_tema.dart';
 
 // Caja con título que usan todas las secciones del detalle
 class PanelDetalle extends StatelessWidget {
@@ -11,13 +11,14 @@ class PanelDetalle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colores = context.colores;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Paleta.superficie,
+        color: colores.surface,
         borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: Paleta.borde, width: 2),
+        border: Border.all(color: colores.outline, width: 2),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

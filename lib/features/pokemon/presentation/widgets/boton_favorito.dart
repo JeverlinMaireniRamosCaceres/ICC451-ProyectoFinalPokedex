@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/theme/app_theme.dart';
+import '../../../../core/theme/colores_tema.dart';
 import '../providers/pokemon_providers.dart';
 
 // Corazón para marcar o quitar un favorito, se actualiza solo al cambiar la base
@@ -20,6 +20,7 @@ class BotonFavorito extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final colores = context.colores;
     // select: este botón solo se reconstruye cuando cambia su propio favorito
     final esFavorito = ref.watch(
       idsFavoritosProvider.select((ids) => ids.value?.contains(pokemonId) ?? false),
@@ -45,7 +46,7 @@ class BotonFavorito extends ConsumerWidget {
           esFavorito ? Icons.favorite : Icons.favorite_border,
           key: ValueKey(esFavorito),
           size: tamano,
-          color: esFavorito ? Paleta.rosa : Paleta.texto,
+          color: esFavorito ? colores.primary : colores.onSurface,
         ),
       ),
     );

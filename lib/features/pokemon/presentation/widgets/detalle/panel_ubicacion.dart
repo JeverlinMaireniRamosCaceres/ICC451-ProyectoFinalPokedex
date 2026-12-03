@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../core/theme/app_theme.dart';
+import '../../../../../core/theme/colores_tema.dart';
 import '../../../domain/entities/pokemon_detail.dart';
 import 'juegos.dart';
 import 'panel_datos.dart';
@@ -34,7 +34,7 @@ class PanelUbicacion extends StatelessWidget {
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      backgroundColor: Paleta.superficie,
+      backgroundColor: context.colores.surface,
       builder: (contexto) => SafeArea(
         child: ListView(
           shrinkWrap: true,
@@ -50,9 +50,9 @@ class PanelUbicacion extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 4),
-            const Text(
+            Text(
               'Juegos con movimientos registrados para este Pokémon',
-              style: TextStyle(color: Paleta.textoSecundario),
+              style: TextStyle(color: contexto.colores.onSurfaceVariant),
             ),
             const SizedBox(height: 8),
             for (final j in juegos)
