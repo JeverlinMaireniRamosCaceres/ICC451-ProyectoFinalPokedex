@@ -17,6 +17,7 @@ import '../widgets/detalle/selector_formas.dart';
 import '../../../../core/utils/texto.dart';
 import '../widgets/boton_favorito.dart';
 import '../widgets/detalle/dialogo_compartir.dart';
+import '../widgets/detalle/panel_ubicacion.dart';
 
 // Pantalla de detalle, solo dibuja lo que recibe
 class DetailPage extends StatelessWidget {
@@ -213,7 +214,13 @@ class _SeccionesDetalleState extends State<_SeccionesDetalle> {
               const SizedBox(height: 16),
               PanelHabilidades(detalle: detalle),
               const SizedBox(height: 16),
+              const SizedBox(height: 16),
               PanelDatos(detalle: detalle),
+              const SizedBox(height: 16),
+              PanelUbicacion(
+                generacion: widget.pokemon.generationId,
+                detalle: detalle,
+              ),
             ],
           ),
         ),

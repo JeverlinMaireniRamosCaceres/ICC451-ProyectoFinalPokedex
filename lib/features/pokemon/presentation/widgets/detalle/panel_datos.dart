@@ -24,15 +24,15 @@ class PanelDatos extends StatelessWidget {
           : Column(
         children: [
           // La API manda la altura en decímetros y el peso en hectogramos
-          _Dato(
+          FilaDato(
             etiqueta: 'Altura',
             valor: '${(d.altura / 10).toStringAsFixed(1)} m',
           ),
-          _Dato(
+          FilaDato(
             etiqueta: 'Peso',
             valor: '${(d.peso / 10).toStringAsFixed(1)} kg',
           ),
-          _Dato(
+          FilaDato(
             etiqueta: 'Grupos huevo',
             valor: d.gruposHuevo.isEmpty
                 ? 'Ninguno'
@@ -44,8 +44,8 @@ class PanelDatos extends StatelessWidget {
   }
 }
 
-class _Dato extends StatelessWidget {
-  const _Dato({required this.etiqueta, required this.valor});
+class FilaDato extends StatelessWidget {
+  const FilaDato({required this.etiqueta, required this.valor});
 
   final String etiqueta;
   final String valor;
