@@ -11,6 +11,7 @@ import '../../domain/repositories/pokemon_repository.dart';
 import '../../domain/type_effectiveness.dart';
 import '../widgets/rejilla_pokemon.dart';
 import '../../../../core/widgets/indicador_conexion.dart';
+import 'package:flutter/foundation.dart';
 
 // Pantalla del catálogo, solo dibuja según el estado que recibe
 class CatalogPage extends StatelessWidget {
@@ -30,6 +31,7 @@ class CatalogPage extends StatelessWidget {
     required this.busqueda,
     required this.catalogoParcial,
     required this.alAbrirDetalle,
+    required this.alAlterarDato,
   });
 
   final CatalogState estado;
@@ -47,6 +49,9 @@ class CatalogPage extends StatelessWidget {
   final String busqueda;
   final bool catalogoParcial;
   final ValueChanged<Pokemon> alAbrirDetalle;
+
+  // Para la prueba del PA-16, altera un dato en la base local
+  final VoidCallback alAlterarDato;
 
   @override
   Widget build(BuildContext context) {
@@ -90,6 +95,13 @@ class CatalogPage extends StatelessWidget {
                   },
               ),
               actions: [
+                // Solo existe en modo debug, no aparece en una version final
+                if (kDebugMode)
+                  IconButton(
+                    icon: const Icon(Icons.bug_report),
+                    tooltip: 'Alterar un dato (para la prueba PA-16)',
+                    onPressed: alAlterarDato,
+                  ),
                 const IndicadorConexion(),
               ],
             ),
