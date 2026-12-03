@@ -77,6 +77,7 @@ class TextosTrivia {
       : 'Todavía no has jugado ninguna partida';
   String get desbloqueado => _en ? 'Unlocked' : 'Desbloqueado';
   String get bloqueado => _en ? 'Locked' : 'Bloqueado';
+  String verTodas(int total) => _en ? 'See all ($total)' : 'Ver todas ($total)';
 
   // Logros (umbrales en ReglasTrivia, documentados en el README)
   String tituloLogro(TriviaAchievement logro) => switch (logro) {

@@ -29,9 +29,10 @@ class FavoritesPage extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          'Favoritos',
-          style: TextStyle(fontWeight: FontWeight.w800),
+        title: const FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Text('Favoritos'),
         ),
         actions: const [IndicadorConexion()],
       ),

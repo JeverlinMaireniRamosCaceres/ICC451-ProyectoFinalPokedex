@@ -77,9 +77,16 @@ class CatalogPage extends StatelessWidget {
                         MediaQuery.textScalerOf(context).scale(1) < 1.4;
                     return Row(
                       children: [
-                        const Text(
-                          'Pokédex',
-                          style: TextStyle(fontWeight: FontWeight.w800),
+                        const Flexible(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              'Pokédex',
+                              maxLines: 1,
+                              style: TextStyle(fontWeight: FontWeight.w800),
+                            ),
+                          ),
                         ),
                         if (hayLinea) ...[
                           const SizedBox(width: 8),
