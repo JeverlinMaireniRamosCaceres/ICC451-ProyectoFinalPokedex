@@ -10,7 +10,7 @@ import '../widgets/detalle/panel_evolucion.dart';
 import '../widgets/detalle/panel_habilidades.dart';
 import '../widgets/detalle/panel_matchups.dart';
 import '../../../../core/widgets/indicador_conexion.dart';
-import '../widgets/detalle/chip_opcion.dart';
+import '../widgets/detalle/pestanas_subrayadas.dart';
 import '../widgets/detalle/panel_detalle.dart';
 import '../widgets/detalle/panel_movimientos.dart';
 import '../widgets/detalle/selector_formas.dart';
@@ -169,18 +169,10 @@ class _SeccionesDetalleState extends State<_SeccionesDetalle> {
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-            // Wrap pasa las pestañas a otra línea si no caben con texto grande
-            child: Wrap(
-              spacing: 8,
-              runSpacing: 4,
-              children: [
-                for (final s in _Seccion.values)
-                  ChipOpcion(
-                    etiqueta: s.etiqueta,
-                    elegido: _seccion == s,
-                    alElegir: () => setState(() => _seccion = s),
-                  ),
-              ],
+            child: PestanasSubrayadas(
+              etiquetas: _Seccion.values.map((s) => s.etiqueta).toList(),
+              elegida: _seccion.index,
+              alElegir: (i) => setState(() => _seccion = _Seccion.values[i]),
             ),
           ),
         ),

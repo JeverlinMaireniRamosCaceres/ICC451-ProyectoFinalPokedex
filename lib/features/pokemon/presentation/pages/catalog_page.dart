@@ -8,7 +8,8 @@ import '../../../../core/network/connectivity_monitor.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/sakura.dart';
 import '../../domain/repositories/pokemon_repository.dart';
-import '../../domain/type_effectiveness.dart';
+import '../../../../core/utils/texto.dart';
+import '../widgets/hoja_filtros.dart';
 import '../widgets/rejilla_pokemon.dart';
 import '../../../../core/widgets/indicador_conexion.dart';
 import 'package:flutter/foundation.dart';
@@ -194,8 +195,8 @@ class CatalogPage extends StatelessWidget {
   }
 }
 
-// Selectores de tipo, generacion y orden
-// Solo muestra los valores y avisa cuando el usuario elige otro
+// Boton que abre la hoja de filtros y, al lado, los filtros que estan activos
+// Cada filtro activo se quita con un toque, sin abrir la hoja
 class _BarraFiltros extends StatelessWidget {
   const _BarraFiltros({
     required this.tipo,
@@ -213,58 +214,66 @@ class _BarraFiltros extends StatelessWidget {
   final ValueChanged<int?> alCambiarGeneracion;
   final ValueChanged<OrdenCatalogo> alCambiarOrden;
 
+  void _abrirHoja(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      backgroundColor: Paleta.superficie,
+      builder: (_) => HojaFiltros(
+        tipo: tipo,
+        generacion: generacion,
+        orden: orden,
+        // Cada cambio lee el estado actual, asi las tres llamadas no se pisan
+        alAplicar: (t, g, o) {
+          alCambiarTipo(t);
+          alCambiarGeneracion(g);
+          alCambiarOrden(o);
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    // Se copian a variables locales para que Dart sepa que no son null
+    final tipoActivo = tipo;
+    final generacionActiva = generacion;
+    final forma = RoundedRectangleBorder(borderRadius: BorderRadius.circular(6));
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-      // Wrap pasa los selectores a otra linea si no caben
+      // Wrap pasa los elementos a otra linea si no caben (RNF-ACC-04)
       child: Wrap(
-        spacing: 12,
+        spacing: 8,
         runSpacing: 8,
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          DropdownButton<String?>(
-            value: tipo,
-            items: [
-              const DropdownMenuItem(value: null, child: Text('Todos los tipos')),
-              // los 18 tipos salen de la tabla de efectividad
-              for (final t in tablaTipos.keys)
-                DropdownMenuItem(value: t, child: Text(t)),
-            ],
-            onChanged: alCambiarTipo,
+          FilledButton.icon(
+            onPressed: () => _abrirHoja(context),
+            icon: const Icon(Icons.tune),
+            label: const Text('Filtros y orden'),
           ),
-          DropdownButton<int?>(
-            value: generacion,
-            items: [
-              const DropdownMenuItem(
-                value: null,
-                child: Text('Todas las generaciones'),
-              ),
-              for (var g = 1; g <= 9; g++)
-                DropdownMenuItem(value: g, child: Text('Generación $g')),
-            ],
-            onChanged: alCambiarGeneracion,
-          ),
-          DropdownButton<OrdenCatalogo>(
-            value: orden,
-            items: const [
-              DropdownMenuItem(
-                value: OrdenCatalogo.numero,
-                child: Text('Por número'),
-              ),
-              DropdownMenuItem(
-                value: OrdenCatalogo.nombre,
-                child: Text('Por nombre'),
-              ),
-              DropdownMenuItem(
-                value: OrdenCatalogo.total,
-                child: Text('Por total'),
-              ),
-            ],
-            // el orden nunca es null, por eso se revisa antes de avisar
-            onChanged: (o) {
-              if (o != null) alCambiarOrden(o);
-            },
-          ),
+          if (tipoActivo != null)
+            ActionChip(
+              label: Text('Tipo: ${capitalizar(tipoActivo)}'),
+              avatar: const Icon(Icons.close, size: 18),
+              tooltip: 'Quitar filtro de tipo',
+              onPressed: () => alCambiarTipo(null),
+              backgroundColor: Paleta.superficie,
+              side: const BorderSide(color: Paleta.rosa, width: 2),
+              shape: forma,
+            ),
+          if (generacionActiva != null)
+            ActionChip(
+              label: Text('Generación $generacionActiva'),
+              avatar: const Icon(Icons.close, size: 18),
+              tooltip: 'Quitar filtro de generación',
+              onPressed: () => alCambiarGeneracion(null),
+              backgroundColor: Paleta.superficie,
+              side: const BorderSide(color: Paleta.rosa, width: 2),
+              shape: forma,
+            ),
         ],
       ),
     );
