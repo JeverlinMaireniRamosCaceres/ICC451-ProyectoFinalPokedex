@@ -5,11 +5,12 @@ import '../../../../../core/errors/failure.dart';
 import '../../dtos/pokemon_detail_dto.dart';
 import '../../dtos/pokemon_dto.dart';
 import 'pokemon_queries.dart';
+import '../../../../../core/network/api_config.dart';
 
 /// Realiza las peticiones hacia la API GraphQL de PokeAPI
 /// Las respuestas son convertidas en DTOs
 class PokemonRemoteDataSource {
-  static const String _endpoint = 'https://graphql.pokeapi.co/v1beta2';
+  static const String _endpoint = apiUrl;
 
   final Dio _dio;
 
