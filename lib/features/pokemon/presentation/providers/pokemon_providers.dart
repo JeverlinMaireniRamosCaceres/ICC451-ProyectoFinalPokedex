@@ -8,13 +8,13 @@ import '../../data/repositories/pokemon_repository_impl.dart';
 import '../../domain/entities/pokemon.dart';
 import '../../domain/repositories/pokemon_repository.dart';
 import 'catalog_state.dart';
-import '../../../../core/network/connectivity_monitor.dart';
+import '../../../../core/providers/conectividad_providers.dart';
 import '../../data/sync/pokemon_sync_coordinator.dart';
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import '../../domain/entities/pokemon_detail.dart';
-import '../../../../core/network/connectivity_status.dart';
 import '../../domain/entities/pokemon_stat.dart';
+
 
 
 final pokemonLocalDataSourceProvider = Provider<PokemonLocalDataSource>((ref) {
@@ -209,48 +209,6 @@ final catalogStateProvider = Provider<CatalogState>((ref) {
   };
 });
 
-final connectivityMonitorProvider = Provider<ConnectivityMonitor>((ref) {
-  final monitor = ConnectivityMonitor();
-
-  monitor.iniciar();
-
-  ref.onDispose(monitor.dispose);
-
-  return monitor;
-});
-
-// Hay conexión útil si la API responde, aunque se esté sincronizando
-bool _hayConexion(ConnectivityStatus estado) {
-  return estado == ConnectivityStatus.conectado ||
-      estado == ConnectivityStatus.sincronizando;
-}
-
-// Cuenta las veces que volvió la conexión con la API
-// Quien lo observa se vuelve a ejecutar cuando sube el número
-// Sirve para reintentar lo que falló sin conexión, como el detalle y las imágenes
-class ConexionRecuperadaNotifier extends Notifier<int> {
-  @override
-  int build() {
-    final monitor = ref.watch(connectivityMonitorProvider);
-    var habiaConexion = _hayConexion(monitor.estadoActual);
-
-    // Solo cuenta el paso de sin conexión a con conexión
-    // El cambio entre conectado y sincronizando no es una recuperación
-    final suscripcion = monitor.flujoEstado.listen((estado) {
-      final hayConexion = _hayConexion(estado);
-      if (hayConexion && !habiaConexion) state = state + 1;
-      habiaConexion = hayConexion;
-    });
-    ref.onDispose(suscripcion.cancel);
-
-    return 0;
-  }
-}
-
-final conexionRecuperadaProvider =
-NotifierProvider<ConexionRecuperadaNotifier, int>(
-  ConexionRecuperadaNotifier.new,
-);
 
 /// Detalle de un Pokemon por su id
 // Muestra lo que ya este guardado en la base y al mismo tiempo pide

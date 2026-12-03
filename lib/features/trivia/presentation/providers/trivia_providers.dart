@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/providers/database_provider.dart';
 import '../../../../core/providers/preferencias_provider.dart';
+import 'package:flutter/foundation.dart';
+import '../../../../core/providers/conectividad_providers.dart';
 import '../../data/datasources/trivia_local_datasource.dart';
 import '../../data/repositories/trivia_repository_impl.dart';
 import '../../domain/entities/trivia_result.dart';
@@ -28,6 +30,18 @@ final rankingTriviaProvider = StreamProvider<List<TriviaResult>>((ref) {
 // Resumen de las partidas, de aqui salen los logros
 final estadisticasTriviaProvider = StreamProvider<TriviaStats>((ref) {
   return ref.watch(triviaRepositoryProvider).observarEstadisticas();
+});
+
+// Precarga sprites para poder jugar sin conexion
+// Corre al abrir la app y cada vez que vuelve la conexion, porque observa el contador
+// Igual que la sincronizacion de favoritos
+final precargaTriviaProvider = Provider<void>((ref) {
+  ref.watch(conexionRecuperadaProvider);
+  unawaited(
+    ref.watch(triviaRepositoryProvider).precargarImagenes().catchError((Object e) {
+      debugPrint('[Trivia] No se pudo precargar $e');
+    }),
+  );
 });
 
 // Idioma elegido en la trivia

@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/error_state.dart';
 import '../../domain/entities/pokemon.dart';
-import '../widgets/indicador_conexion.dart';
+import '../../../../core/widgets/indicador_conexion.dart';
 import '../widgets/pokemon_card.dart';
 import '../widgets/rejilla_pokemon.dart';
 
