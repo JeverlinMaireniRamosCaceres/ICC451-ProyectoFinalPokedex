@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/theme/app_theme.dart';
 import '../core/widgets/indicador_conexion.dart';
 import '../core/widgets/sakura.dart';
+import 'onboarding_page.dart';
 
 // Pantalla de inicio, lleva a las tres secciones de la app
 // Solo dibuja, la navegacion la decide MainScreen con los callbacks
@@ -24,7 +25,22 @@ class InicioPage extends StatelessWidget {
 
     return Scaffold(
       // El indicador tambien va aqui, es una pantalla principal (IND-01)
-      appBar: AppBar(actions: const [IndicadorConexion()]),
+      appBar: AppBar(
+        actions: [
+          IconButton(
+            tooltip: 'Ver introducción',
+            icon: const Icon(Icons.help_outline),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (contexto) => OnboardingPage(
+                  alTerminar: () => Navigator.of(contexto).pop(),
+                ),
+              ),
+            ),
+          ),
+          const IndicadorConexion(),
+        ],
+      ),
       // Scroll por si el texto del sistema esta al 200%
       body: Center(
         child: SingleChildScrollView(
