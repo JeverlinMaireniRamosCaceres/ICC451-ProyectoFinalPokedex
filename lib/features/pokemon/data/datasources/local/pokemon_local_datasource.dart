@@ -274,4 +274,11 @@ class PokemonLocalDataSource {
         .watch();
   }
 
+  // Para la prueba PA-16 que pide las instrucciones
+  // Modifica el nombre de un Pokemon en la base local para simular un dato alterado
+  Future<void> alterarNombre(int id, String nombre) {
+    return (_db.update(_db.pokemons)..where((p) => p.id.equals(id)))
+        .write(PokemonsCompanion(name: Value(nombre)));
+  }
+
 }

@@ -45,6 +45,9 @@ class CatalogScreen extends ConsumerWidget {
       alCambiarTipo: cambiarFiltros.cambiarTipo,
       alCambiarGeneracion: cambiarFiltros.cambiarGeneracion,
       alCambiarOrden: cambiarFiltros.cambiarOrden,
+      alAlterarDato: () => ref
+          .read(pokemonLocalDataSourceProvider)
+          .alterarNombre(1, 'alterado'),
       busqueda: ref.read(busquedaProvider),
       catalogoParcial: ref.watch(catalogoParcialProvider),
       alAbrirDetalle: (pokemon) => Navigator.of(context).push(
