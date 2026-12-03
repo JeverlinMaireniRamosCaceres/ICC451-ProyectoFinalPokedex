@@ -5,11 +5,12 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
 import 'connectivity_status.dart';
+import 'api_config.dart';
 
 /// Esta clase se encarga de observar la conexion real de la pokeapi,
 /// y avisa cuando el estado cambia
 class ConnectivityMonitor {
-  static const String _endpoint = 'https://graphql.pokeapi.co/v1beta2';
+  static const String _endpoint = apiUrl;
 
   // Espera antes de evaluar un cambio de red
   static const Duration _debounce = Duration(seconds: 1);
