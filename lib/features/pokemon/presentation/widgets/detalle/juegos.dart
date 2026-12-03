@@ -53,3 +53,20 @@ const metodosBase = ['level-up', 'machine', 'tutor', 'egg'];
 
 String nombreMetodo(String metodo) =>
     _nombresMetodos[metodo] ?? nombreLegible(metodo);
+
+// Region de origen de cada generacion
+const _regiones = {
+  1: 'Kanto',
+  2: 'Johto',
+  3: 'Hoenn',
+  4: 'Sinnoh',
+  5: 'Teselia',
+  6: 'Kalos',
+  7: 'Alola',
+  8: 'Galar',
+  9: 'Paldea',
+};
+
+// null si el Pokemon no tiene generacion guardada
+String? nombreRegion(int? generacion) =>
+    generacion == null ? null : _regiones[generacion];
