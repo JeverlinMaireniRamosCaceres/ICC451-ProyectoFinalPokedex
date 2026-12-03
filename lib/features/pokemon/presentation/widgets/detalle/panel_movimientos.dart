@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import '../../../../../core/theme/app_theme.dart';
 import '../../../../../core/utils/texto.dart';
 import '../../../domain/entities/pokemon_detail.dart';
-import 'chip_opcion.dart';
+import 'chip_filtro.dart';
+import 'selector_segmentado.dart';
 import 'juegos.dart';
 import 'panel_detalle.dart';
 
@@ -119,9 +120,9 @@ class _PanelMovimientosState extends State<PanelMovimientos> {
                   runSpacing: 4,
                   children: [
                     for (final m in metodos)
-                      ChipOpcion(
+                      ChipFiltro(
                         etiqueta: nombreMetodo(m),
-                        elegido: _metodo == m,
+                        activo: _metodo == m,
                         alElegir: () => setState(() => _metodo = m),
                       ),
                   ],
@@ -132,21 +133,16 @@ class _PanelMovimientosState extends State<PanelMovimientos> {
                   style: TextStyle(color: Paleta.textoSecundario),
                 ),
                 const SizedBox(height: 4),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 4,
-                  children: [
-                    ChipOpcion(
-                      etiqueta: 'Por nivel',
-                      elegido: _porNivel,
-                      alElegir: () => setState(() => _porNivel = true),
-                    ),
-                    ChipOpcion(
-                      etiqueta: 'Por nombre',
-                      elegido: !_porNivel,
-                      alElegir: () => setState(() => _porNivel = false),
-                    ),
-                  ],
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: SelectorSegmentado<bool>(
+                    opciones: const [
+                      OpcionSegmento(valor: true, etiqueta: 'Por nivel'),
+                      OpcionSegmento(valor: false, etiqueta: 'Por nombre'),
+                    ],
+                    elegido: _porNivel,
+                    alElegir: (valor) => setState(() => _porNivel = valor),
+                  ),
                 ),
               ],
             ),

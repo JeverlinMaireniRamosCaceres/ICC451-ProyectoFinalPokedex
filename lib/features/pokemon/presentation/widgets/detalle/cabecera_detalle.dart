@@ -6,7 +6,7 @@ import '../../../../../core/widgets/pokemon_image.dart';
 import '../../../domain/entities/pokemon.dart';
 import '../chip_tipo.dart';
 import '../type_colors.dart';
-import 'chip_opcion.dart';
+import 'selector_segmentado.dart';
 
 // Número, imagen grande, nombre y tipos, con el borde y la sombra del tipo
 class CabeceraDetalle extends StatelessWidget {
@@ -89,23 +89,19 @@ class CabeceraDetalle extends StatelessWidget {
           ),
           if (cambiarShiny != null) ...[
             const SizedBox(height: 8),
-            // Wrap pasa los chips a otra línea con texto grande (RNF-ACC-04)
-            Wrap(
-              alignment: WrapAlignment.center,
-              spacing: 8,
-              runSpacing: 4,
-              children: [
-                ChipOpcion(
-                  etiqueta: 'Normal',
-                  elegido: !esShiny,
-                  alElegir: () => cambiarShiny(false),
-                ),
-                ChipOpcion(
-                  etiqueta: 'Shiny',
-                  elegido: esShiny,
-                  alElegir: () => cambiarShiny(true),
-                ),
-              ],
+            Center(
+              child: SelectorSegmentado<bool>(
+                opciones: const [
+                  OpcionSegmento(valor: false, etiqueta: 'Normal'),
+                  OpcionSegmento(
+                    valor: true,
+                    etiqueta: 'Shiny',
+                    icono: Icons.auto_awesome,
+                  ),
+                ],
+                elegido: esShiny,
+                alElegir: cambiarShiny,
+              ),
             ),
             const SizedBox(height: 8),
           ],

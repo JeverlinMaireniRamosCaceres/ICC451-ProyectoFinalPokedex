@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../../../core/theme/app_theme.dart';
 
-// Opción elegible con el estilo de la app, la usan las pestañas y los filtros del detalle
+// Chip relleno para elegir una opcion entre varias, lo usan las formas del detalle
+// y los selectores de la hoja de filtros del catalogo
 class ChipOpcion extends StatelessWidget {
   const ChipOpcion({
     super.key,
