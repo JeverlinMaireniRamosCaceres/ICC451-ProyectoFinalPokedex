@@ -496,3 +496,185 @@ CatalogState repite parte de lo que ya hace AsyncValue.
 sync\_metadata solo guarda que hubo un error, no de qué tipo. Por eso, con la base vacía, el mensaje de error es genérico. La traducción de excepciones a Failure (timeout, sin red, límite de tasa) sigue pendiente para la entrega final. 
 
 Sin conexión, en una instalación nueva, la pantalla muestra el error con "Reintentar" y no el estado vacío. Explica qué pasó y sugiere una acción, pero no es literalmente el estado vacío. Si se quiere el vacío, es cambiar un caso del provider. 
+
+***ADR-008*** *Reintentos con backoff y errores diferenciados*
+
+***Contexto***
+
+La entrega final pide reintentos con backoff exponencial y límite de intentos según OF-15 y RNF-RES-02, y mensajes que distingan sin red, tiempo agotado y error de la API según RNF-RES-05.
+
+***Decisión***
+
+* _obtenerConReintentos en el coordinador pide cada página hasta 3 veces, esperando 1 y luego 2 segundos.
+* _convertirError en el remote datasource convierte el DioException en NetworkFailure, TimeoutFailure, RateLimitFailure, GraphQLFailure o UnknownFailure.
+* La pantalla de error muestra el mensaje del último error, y si ya hay datos se muestra un SnackBar.
+
+***Alternativas consideradas***
+
+* Reintentar sin esperar o sin límite. Gasta el límite de peticiones de la API.
+
+***Consecuencias***
+
+*Positivas*
+
+Los fallos pasajeros se recuperan solos y el usuario sabe qué pasó.
+
+*Negativas*
+
+Con la API caída, la sincronización tarda unos segundos más en fallar.
+
+***ADR-009*** *Sincronización automática y restauración de datos alterados*
+
+***Contexto***
+
+La app debe sincronizar sola al volver la conexión según OF-12, y restaurar los datos del catálogo alterados en la base local al iniciar, al reconectar, al abrir el detalle y cada cierto tiempo, sin tocar los datos del usuario según OF-19 a OF-21.
+
+***Decisión***
+
+Se restaura por sobrescritura en cada actualización, que el enunciado acepta en PS-12.
+
+* revisarCatalogo vuelve a descargar de 100 en 100 todo lo guardado y lo sobrescribe con el upsert, sin mover el avance.
+* En main.dart, sincronizar llama a actualizarCatalogo y revisarCatalogo al iniciar, al volver la conexión y cada 10 minutos.
+* Al abrir el detalle también se sobrescribe la fila de ese Pokémon en el catálogo.
+
+***Alternativas consideradas***
+
+* Comparar campo por campo. Es mucho más código y PokeAPI no da versiones.
+
+***Consecuencias***
+
+*Positivas*
+
+Los datos alterados vuelven a ser los de PokeAPI. Los favoritos y la trivia no se tocan porque están en otras tablas.
+
+*Negativas*
+
+Se descargan datos que quizá no cambiaron.
+
+***ADR-010*** *Detalle del Pokémon y su almacenamiento*
+
+***Contexto***
+
+El detalle necesita habilidades, evoluciones, movimientos, peso, altura, grupos huevo, formas y shiny según RF-DET, y debe verse sin conexión. La sección 11.2 permite ajustar la normalización del Diagrama 6 con justificación.
+
+***Decisión***
+
+* Una segunda query, detallePokemonQuery, pide un Pokémon por id. Sirve también para las formas.
+* Se guarda en una sola tabla, PokemonDetails. Los datos simples van en columnas y las listas como texto JSON. El esquema subió a la versión 2.
+* detalleProvider muestra lo guardado y al mismo tiempo pide la versión de la API.
+
+***Alternativas consideradas***
+
+* Una tabla por lista, como el Diagrama 6. Son unas cuatro tablas más con joins, y estas listas siempre se leen completas por id, nunca se filtra por ellas.
+
+***Consecuencias***
+
+*Positivas*
+
+Menos tablas y menos código. Leer un detalle es leer una sola fila.
+
+*Negativas*
+
+No se puede filtrar por habilidad o movimiento con SQL.
+
+***ADR-011*** *Debilidades, resistencias e inmunidades*
+
+***Contexto***
+
+El detalle debe mostrar el multiplicador de daño de cada tipo de ataque, con ×4, ×2, ×0.5, ×0.25 y ×0 según RF-DET-06, sin conexión.
+
+***Decisión***
+
+La tabla oficial de tipos está escrita en domain/type_effectiveness.dart. calcularEfectividad multiplica los valores de cada tipo de ataque contra los tipos del Pokémon.
+
+***Alternativas consideradas***
+
+* Pedir la tabla a PokeAPI. Necesita otra query, otra tabla y otra sincronización para un dato que no cambia.
+
+***Consecuencias***
+
+*Positivas*
+
+Funciona sin conexión desde la primera ejecución.
+
+*Negativas*
+
+Si el juego cambiara la tabla de tipos, habría que cambiar el código.
+
+***ADR-012*** *Búsqueda, filtros, orden y su conservación*
+
+***Contexto***
+
+El catálogo debe buscar por nombre con debounce, filtrar por tipo y generación y ordenar por número, nombre y total, sin conexión, conservando esas opciones al cerrar la app según RF-CAT-03 y RF-FIL-01 a RF-FIL-05.
+
+***Decisión***
+
+* Todo se aplica en la consulta de la base, en observarCatalogo. La búsqueda usa LIKE, el tipo usa una subconsulta con IN para no perder el otro tipo del Pokémon, y el orden usa el enum OrdenCatalogo.
+* BusquedaNotifier espera 400 ms sin escribir antes de buscar.
+* Las opciones se guardan con shared_preferences y se cargan en main antes de abrir la app.
+* Si el catálogo no está completo, la pantalla muestra un aviso.
+
+***Alternativas consideradas***
+
+* Filtrar en memoria. Carga todo el catálogo para mostrar una parte.
+* Guardar las opciones en Drift. Necesita otra tabla y otra migración para pocos valores.
+
+***Consecuencias***
+
+*Positivas*
+
+Funciona sin conexión y no hace una consulta por cada letra.
+
+*Negativas*
+
+Con el catálogo incompleto, los resultados solo incluyen lo descargado.
+
+***ADR-013*** *Procedencia y vigencia en el indicador*
+
+***Contexto***
+
+El indicador debe mostrar si los datos son locales o remotos y cuándo se actualizaron según IND-04.
+
+***Decisión***
+
+Debajo del estado se muestra Datos remotos si la API está disponible, o Datos locales si no, junto con la hora de lastSuccessAt. revisarCatalogo también actualiza esa hora.
+
+***Alternativas consideradas***
+
+* Guardar la fecha por cada Pokémon. El indicador es global y necesita un solo valor.
+
+***Consecuencias***
+
+*Positivas*
+
+El usuario sabe de dónde vienen los datos y qué tan recientes son.
+
+*Negativas*
+
+La hora es la del catálogo, no la de cada detalle.
+
+***ADR-014*** *Mecanismos para las pruebas de aceptación*
+
+***Contexto***
+
+PA-08 pide simular la API caída con la red activa, y PA-16 pide un inspector de base de datos y alterar un dato del catálogo.
+
+***Decisión***
+
+* PA-08. La URL de la API está en lib/core/network/api_config.dart y se puede cambiar con dart-define. Para la prueba se usa una URL que no existe.
+* PA-16. El inspector es la extensión de Drift en Flutter DevTools. Para alterar un dato hay un botón que solo existe en modo debug y cambia el nombre de Bulbasaur.
+
+***Alternativas consideradas***
+
+* Un interruptor en la app para simular la caída. Agrega lógica de prueba al código real.
+* El Database Inspector de Android Studio. No ve la base de Drift.
+
+***Consecuencias***
+
+*Positivas*
+
+Las dos pruebas se hacen en vivo y el fallo de la API es real.
+
+*Negativas*
+
+Para PA-08 hay que volver a correr la app con el comando.
