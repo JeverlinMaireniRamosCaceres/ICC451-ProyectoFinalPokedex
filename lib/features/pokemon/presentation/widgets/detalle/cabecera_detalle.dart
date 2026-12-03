@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../core/theme/app_theme.dart';
+import '../../../../../core/theme/colores_tema.dart';
 import '../../../../../core/utils/texto.dart';
 import '../../../../../core/widgets/pokemon_image.dart';
 import '../../../domain/entities/pokemon.dart';
@@ -36,11 +36,12 @@ class CabeceraDetalle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colores = context.colores;
     final temaTexto = Theme.of(context).textTheme;
     final nombre = capitalizar(pokemon.name);
     final numero = '#${pokemon.nationalDexNumber.toString().padLeft(4, '0')}';
     final colorBorde = pokemon.types.isEmpty
-        ? Paleta.borde
+        ? colores.outline
         : colorBordeTipo(colorDeTipo(pokemon.types.first.name));
 
     final cambiarShiny = alCambiarShiny;
@@ -50,7 +51,7 @@ class CabeceraDetalle extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Paleta.superficie,
+        color: colores.surface,
         borderRadius: BorderRadius.circular(6),
         border: Border.all(color: colorBorde, width: 2),
         boxShadow: [BoxShadow(color: colorBorde, offset: const Offset(4, 4))],
@@ -62,7 +63,7 @@ class CabeceraDetalle extends StatelessWidget {
             numero,
             style: temaTexto.labelLarge?.copyWith(
               fontWeight: FontWeight.w600,
-              color: Paleta.textoSecundario,
+              color: colores.onSurfaceVariant,
             ),
           ),
           Center(

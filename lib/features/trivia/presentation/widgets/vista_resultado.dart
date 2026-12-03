@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_theme.dart';
+import '../../../../core/theme/colores_tema.dart';
 import '../../domain/reglas_trivia.dart';
 import '../providers/partida_notifier.dart';
 import '../textos_trivia.dart';
@@ -23,6 +23,7 @@ class VistaResultado extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final estilos = Theme.of(context).textTheme;
+    final colores = context.colores;
 
     return Center(
       child: SingleChildScrollView(
@@ -30,8 +31,8 @@ class VistaResultado extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const ExcludeSemantics(
-              child: Icon(Icons.emoji_events, size: 64, color: Paleta.rosa),
+            ExcludeSemantics(
+              child: Icon(Icons.emoji_events, size: 64, color: colores.primary),
             ),
             const SizedBox(height: 8),
             Text(
@@ -44,7 +45,7 @@ class VistaResultado extends StatelessWidget {
             Text(
               '${estado.puntaje}',
               style: estilos.displaySmall?.copyWith(
-                color: Paleta.rosa,
+                color: colores.primary,
                 fontWeight: FontWeight.w800,
               ),
             ),

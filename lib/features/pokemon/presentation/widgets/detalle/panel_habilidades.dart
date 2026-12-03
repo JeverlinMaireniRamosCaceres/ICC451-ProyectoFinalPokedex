@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../core/theme/app_theme.dart';
+import '../../../../../core/theme/colores_tema.dart';
 import '../../../../../core/utils/texto.dart';
 import '../../../domain/entities/pokemon_detail.dart';
 import 'panel_detalle.dart';
@@ -66,7 +66,7 @@ class _FilaHabilidad extends StatelessWidget {
               const SizedBox(height: 4),
               Text(
                 efecto,
-                style: const TextStyle(color: Paleta.textoSecundario),
+                style: TextStyle(color: context.colores.onSurfaceVariant),
               ),
             ],
           ],
@@ -82,21 +82,23 @@ class _EtiquetaOculta extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colores = context.colores;
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: Paleta.rosa, width: 1.5),
+        border: Border.all(color: colores.primary, width: 1.5),
       ),
-      child: const Row(
+      child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.visibility_off, size: 14, color: Paleta.rosa),
-          SizedBox(width: 4),
+          Icon(Icons.visibility_off, size: 14, color: colores.primary),
+          const SizedBox(width: 4),
           Text(
             'Oculta',
             style: TextStyle(
-              color: Paleta.rosa,
+              color: colores.primary,
               fontSize: 12,
               fontWeight: FontWeight.w700,
             ),

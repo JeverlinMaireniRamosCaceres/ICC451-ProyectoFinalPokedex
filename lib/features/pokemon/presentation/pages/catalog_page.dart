@@ -5,7 +5,7 @@ import '../../../../core/widgets/error_state.dart';
 import '../../domain/entities/pokemon.dart';
 import '../providers/catalog_state.dart';
 import '../../../../core/network/connectivity_monitor.dart';
-import '../../../../core/theme/app_theme.dart';
+import '../../../../core/theme/colores_tema.dart';
 import '../../../../core/widgets/sakura.dart';
 import '../../domain/repositories/pokemon_repository.dart';
 import '../../../../core/utils/texto.dart';
@@ -84,7 +84,7 @@ class CatalogPage extends StatelessWidget {
                         if (hayLinea) ...[
                           const SizedBox(width: 8),
                           Expanded(
-                            child: Container(height: 2, color: Paleta.rosa),
+                            child: Container(height: 2, color: context.colores.primary),
                           ),
                         ],
                         if (haySakura) ...[
@@ -219,7 +219,7 @@ class _BarraFiltros extends StatelessWidget {
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      backgroundColor: Paleta.superficie,
+      backgroundColor: context.colores.surface,
       builder: (_) => HojaFiltros(
         tipo: tipo,
         generacion: generacion,
@@ -240,6 +240,7 @@ class _BarraFiltros extends StatelessWidget {
     final tipoActivo = tipo;
     final generacionActiva = generacion;
     final forma = RoundedRectangleBorder(borderRadius: BorderRadius.circular(6));
+    final colores = context.colores;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
@@ -260,8 +261,8 @@ class _BarraFiltros extends StatelessWidget {
               avatar: const Icon(Icons.close, size: 18),
               tooltip: 'Quitar filtro de tipo',
               onPressed: () => alCambiarTipo(null),
-              backgroundColor: Paleta.superficie,
-              side: const BorderSide(color: Paleta.rosa, width: 2),
+              backgroundColor: colores.surface,
+              side: BorderSide(color: colores.primary, width: 2),
               shape: forma,
             ),
           if (generacionActiva != null)
@@ -270,8 +271,8 @@ class _BarraFiltros extends StatelessWidget {
               avatar: const Icon(Icons.close, size: 18),
               tooltip: 'Quitar filtro de generación',
               onPressed: () => alCambiarGeneracion(null),
-              backgroundColor: Paleta.superficie,
-              side: const BorderSide(color: Paleta.rosa, width: 2),
+              backgroundColor: colores.surface,
+              side: BorderSide(color: colores.primary, width: 2),
               shape: forma,
             ),
         ],

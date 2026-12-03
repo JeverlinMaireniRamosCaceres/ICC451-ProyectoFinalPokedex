@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/texto.dart';
 import '../../../../core/widgets/pokemon_image.dart';
 import '../../domain/entities/pokemon.dart';
@@ -42,7 +41,7 @@ class PokemonCard extends StatelessWidget {
         .toList();
 
     final colorBorde = pokemon.types.isEmpty
-        ? Paleta.borde
+        ? colores.outline
         : colorBordeTipo(colorDeTipo(pokemon.types.first.name));
 
     // Dos tarjetas con el mismo Pokemon no pueden compartir etiqueta Hero

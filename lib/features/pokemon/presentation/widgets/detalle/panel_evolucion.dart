@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../core/theme/app_theme.dart';
+import '../../../../../core/theme/colores_tema.dart';
 import '../../../../../core/utils/texto.dart';
 import '../../../../../core/widgets/pokemon_image.dart';
 import '../../../domain/entities/pokemon_detail.dart';
@@ -99,6 +99,7 @@ class _FilaEvolucion extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colores = context.colores;
     final nombre = nombreLegible(especie.nombre);
     // La primera especie de la cadena no tiene condición
     final condicion = nivel == 0 ? null : _condicion(especie);
@@ -111,12 +112,12 @@ class _FilaEvolucion extends StatelessWidget {
         child: Row(
           children: [
             if (nivel > 0)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.only(right: 8),
                 child: Icon(
                   Icons.subdirectory_arrow_right,
                   size: 20,
-                  color: Paleta.rosa,
+                  color: colores.primary,
                 ),
               ),
             PokemonImage(
@@ -136,7 +137,7 @@ class _FilaEvolucion extends StatelessWidget {
                   if (condicion != null)
                     Text(
                       condicion,
-                      style: const TextStyle(color: Paleta.textoSecundario),
+                      style: TextStyle(color: colores.onSurfaceVariant),
                     ),
                 ],
               ),

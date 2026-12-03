@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../core/theme/app_theme.dart';
+import '../../../../../core/theme/colores_tema.dart';
 import '../../../../../core/utils/texto.dart';
 import '../../../domain/entities/pokemon_detail.dart';
 import 'panel_detalle.dart';
@@ -45,7 +45,7 @@ class PanelDatos extends StatelessWidget {
 }
 
 class FilaDato extends StatelessWidget {
-  const FilaDato({required this.etiqueta, required this.valor});
+  const FilaDato({super.key, required this.etiqueta, required this.valor});
 
   final String etiqueta;
   final String valor;
@@ -63,7 +63,7 @@ class FilaDato extends StatelessWidget {
           children: [
             Text(
               etiqueta,
-              style: const TextStyle(color: Paleta.textoSecundario),
+              style: TextStyle(color: context.colores.onSurfaceVariant),
             ),
             Text(
               valor,

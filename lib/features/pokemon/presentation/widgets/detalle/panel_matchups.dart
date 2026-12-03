@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../core/theme/app_theme.dart';
+import '../../../../../core/theme/colores_tema.dart';
 import '../../../../../core/utils/texto.dart';
 import '../../../domain/type_effectiveness.dart';
 import '../chip_tipo.dart';
@@ -70,10 +70,7 @@ class _GrupoMatchup extends StatelessWidget {
           children: [
             Text(
               titulo,
-              style: const TextStyle(
-                fontWeight: FontWeight.w700,
-                color: Paleta.textoSecundario,
-              ),
+              style: TextStyle(fontWeight: FontWeight.w700, color: context.colores.onSurfaceVariant),
             ),
             const SizedBox(height: 6),
             Wrap(
