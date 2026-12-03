@@ -95,6 +95,11 @@ class PokemonSyncCoordinator {
           );
           await _local.upsertPokemons(pagina.aEntidades());
         }
+        // La revision tambien trae datos de PokeAPI, por eso cambia la fecha
+        // de la ultima actualizacion que muestra el indicador
+        await (_db.update(_db.syncMetadata)
+          ..where((m) => m.resourceKey.equals(claveRecurso)))
+            .write(SyncMetadataCompanion(lastSuccessAt: Value(DateTime.now())));
         debugPrint('[Sync] Revision completa, $descargados Pokemon restaurados');
       } finally {
         _alCambiarSincronizando?.call(false);

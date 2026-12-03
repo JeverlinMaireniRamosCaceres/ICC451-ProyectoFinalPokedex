@@ -5,12 +5,12 @@ import '../../../../core/widgets/error_state.dart';
 import '../../domain/entities/pokemon.dart';
 import '../providers/catalog_state.dart';
 import '../../../../core/network/connectivity_monitor.dart';
-import '../../../../core/widgets/connectivity_indicator.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/sakura.dart';
 import '../../domain/repositories/pokemon_repository.dart';
 import '../../domain/type_effectiveness.dart';
 import '../widgets/rejilla_pokemon.dart';
+import '../../../../core/widgets/indicador_conexion.dart';
 
 // Pantalla del catálogo, solo dibuja según el estado que recibe
 class CatalogPage extends StatelessWidget {
@@ -90,10 +90,7 @@ class CatalogPage extends StatelessWidget {
                   },
               ),
               actions: [
-                Padding(
-                  padding: const EdgeInsets.only(right: 16),
-                  child: ConnectivityIndicator(monitor: monitor),
-                ),
+                const IndicadorConexion(),
               ],
             ),
             SliverToBoxAdapter(
