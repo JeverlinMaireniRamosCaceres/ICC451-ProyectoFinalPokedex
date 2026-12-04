@@ -536,6 +536,7 @@ Se restaura por sobrescritura en cada actualización, que el enunciado acepta en
 * revisarCatalogo vuelve a descargar de 100 en 100 todo lo guardado y lo sobrescribe con el upsert, sin mover el avance.
 * En main.dart, sincronizar llama a actualizarCatalogo y revisarCatalogo al iniciar, al volver la conexión y cada 10 minutos.
 * Al abrir el detalle también se sobrescribe la fila de ese Pokémon en el catálogo.
+* * El usuario puede actualizar a mano deslizando hacia abajo en el catálogo
 
 ***Alternativas consideradas***
 
