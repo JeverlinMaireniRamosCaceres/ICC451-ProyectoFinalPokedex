@@ -4,6 +4,7 @@ import '../../../../core/utils/texto.dart';
 import '../../domain/repositories/pokemon_repository.dart';
 import '../../domain/type_effectiveness.dart';
 import 'detalle/chip_opcion.dart';
+import 'detalle/juegos.dart';
 
 // Hoja inferior para elegir tipo, generacion y orden del catalogo
 // Lo elegido aqui es provisional, solo se aplica al tocar Aplicar
@@ -90,7 +91,8 @@ class _HojaFiltrosState extends State<HojaFiltros> {
                     ],
                   ),
                   _Seccion(
-                    titulo: 'Generación',
+                    // Cada generacion corresponde a una region, asi se filtra por las dos
+                    titulo: 'Generación y región',
                     chips: [
                       ChipOpcion(
                         etiqueta: 'Todas',
@@ -99,7 +101,7 @@ class _HojaFiltrosState extends State<HojaFiltros> {
                       ),
                       for (var g = 1; g <= 9; g++)
                         ChipOpcion(
-                          etiqueta: 'Gen $g',
+                          etiqueta: 'Gen $g · ${nombreRegion(g)}',
                           elegido: _generacion == g,
                           alElegir: () => setState(() => _generacion = g),
                         ),
