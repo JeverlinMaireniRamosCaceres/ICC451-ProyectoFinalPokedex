@@ -61,7 +61,7 @@ Hay dos consultas. CatalogoPokemon pide el catálogo de 20 en 20 con limit y off
 
 La app pide los Pokémon a PokeAPI de 20 en 20, los guarda en la base local y la pantalla se actualiza sola. El avance se guarda en la tabla SyncMetadata, así continúa donde quedó aunque se cierre la app.
 
-Si una petición falla, se reintenta hasta 3 veces esperando 1 y luego 2 segundos. Al iniciar, al volver la conexión y cada 10 minutos se vuelve a descargar todo lo guardado y se sobrescribe, así cualquier dato alterado en la base local vuelve a ser el de PokeAPI. Al abrir el detalle pasa lo mismo con ese Pokémon.
+Si una petición falla, se reintenta hasta 3 veces esperando 1 y luego 2 segundos. Al iniciar, al volver la conexión y cada 30 minutos se vuelve a descargar todo lo guardado y se sobrescribe, así cualquier dato alterado en la base local vuelve a ser el de PokeAPI. Al abrir el detalle pasa lo mismo con ese Pokémon.
 
 ## Persistencia local
 
@@ -117,7 +117,7 @@ Conectado, Sin conexión, Sincronizando y Servicio no disponible
 
 - El catálogo completo solo está disponible sin conexión después de descargarlo con internet
 - Con el catálogo incompleto, la búsqueda y los filtros solo incluyen lo descargado
-- Si la API cae sin que cambie la red, el indicador puede tardar hasta 2 minutos en notarlo
+- Si la API cae sin que cambie la red, el indicador puede tardar hasta 5 minutos en notarlo
 - El detalle de un Pokémon solo está sin conexión si se abrió antes con internet, o si es un favorito, porque estos descargan su detalle y sus imágenes solos
 - La API está en versión beta y sus campos podrían cambiar
 - Solo la trivia es bilingüe, el resto de la app está en español
