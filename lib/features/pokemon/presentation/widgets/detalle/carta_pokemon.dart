@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../../core/theme/app_theme.dart';
 import '../../../../../core/utils/texto.dart';
-import '../../../../../core/widgets/pokemon_image.dart';
+import '../../../../../core/widgets/imagen_cacheada.dart';
 import '../../../../../core/widgets/sakura.dart';
 import '../../../domain/entities/pokemon.dart';
 import '../../../domain/entities/pokemon_stat.dart';
@@ -79,11 +79,12 @@ class CartaPokemon extends StatelessWidget {
                 ],
               ),
               Center(
-                child: PokemonImage(
+                child: ImagenCacheada(
                   url: imagen,
                   urlAlternativa: imagenAlternativa,
                   size: 200,
                   semanticLabel: nombre,
+                  iconoRespaldo: Icons.catching_pokemon,
                 ),
               ),
               // El nombre se achica si es largo, para que quepa completo

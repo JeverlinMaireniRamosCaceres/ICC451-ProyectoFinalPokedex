@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/utils/texto.dart';
-import '../../../../core/widgets/pokemon_image.dart';
+import '../../../../core/widgets/imagen_cacheada.dart';
 import '../../domain/entities/pokemon.dart';
 import 'chip_tipo.dart';
 import 'type_colors.dart';
@@ -98,10 +98,11 @@ class PokemonCard extends StatelessWidget {
                               // La imagen vuela hacia el detalle con esta etiqueta
                               child: Hero(
                                 tag: etiqueta,
-                                child: PokemonImage(
+                                child: ImagenCacheada(
                                   url: pokemon.imageUrl,
                                   size: 110,
                                   filterQuality: FilterQuality.none,
+                                  iconoRespaldo: Icons.catching_pokemon,
                                 ),
                               ),
                             ),
