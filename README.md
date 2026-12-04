@@ -63,6 +63,8 @@ La app pide los Pokémon a PokeAPI de 20 en 20, los guarda en la base local y la
 
 Si una petición falla, se reintenta hasta 3 veces esperando 1 y luego 2 segundos. Al iniciar, al volver la conexión y cada 30 minutos se vuelve a descargar todo lo guardado y se sobrescribe, así cualquier dato alterado en la base local vuelve a ser el de PokeAPI. Al abrir el detalle pasa lo mismo con ese Pokémon.
 
+Los datos del catálogo se consideran desactualizados después de 30 minutos desde la última sincronización exitosa, que se guarda en lastSuccessAt y se muestra en el indicador. Por eso se revisan cada 30 minutos mientras la API está disponible, y al iniciar, al volver la conexión y al abrir un detalle. El usuario también puede actualizar a mano deslizando hacia abajo en el catálogo.
+
 ## Persistencia local
 
 La base usa Drift. Tiene tablas para el catálogo, los tipos, las estadísticas, el detalle, la sincronización, los favoritos y la trivia. Los favoritos y la trivia están separados del catálogo, por eso la sincronización nunca los toca. Las imágenes se guardan en una caché de archivos con límite de tamaño. Los datos del usuario están en `user_data_tables.dart`, con las tablas Favorites, TriviaResults (una fila por partida) y TriviaAnswers (una fila por pregunta). La partida y sus respuestas se guardan en una sola transacción. La versión del esquema es 3 y cada migración es independiente, así que se llega a ella desde cualquier versión anterior sin perder datos. El idioma de la trivia y si ya se vio la introducción también se guardan en SharedPreferences.
