@@ -17,7 +17,7 @@ class ConnectivityMonitor {
 
   // Se define el periodo en el que se vuelve a comprobar la API aunque la red no cambie
   // No es muy frecuente por el límite de peticiones de la API
-  static const Duration _revisionPeriodica = Duration(minutes: 2);
+  static const Duration _revisionPeriodica = Duration(minutes: 5);
 
   final Connectivity _conectividad;
   final Dio _dio;

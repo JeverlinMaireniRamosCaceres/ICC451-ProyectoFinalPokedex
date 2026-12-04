@@ -37,7 +37,7 @@ class PokemonSyncCoordinator {
   static const int tamanoPagina = 20;
 
   // en la revision se piden 100 por peticion para hacer menos llamadas a la API
-  static const int tamanoRevision = 100;
+  static const int tamanoRevision = 250;
 
   final PokemonRemoteDataSource _remoto;
   final PokemonLocalDataSource _local;
@@ -210,7 +210,8 @@ class PokemonSyncCoordinator {
           offset: offset,
         );
       } catch (e) {
-        if (intento == 2) rethrow;
+        // El limite de la API no se reintenta, insistir solo gasta mas cuota
+        if (intento == 2 || e is RateLimitFailure) rethrow;
         debugPrint('[Sync] Fallo el intento ${intento + 1}, reintentando');
         await Future.delayed(Duration(seconds: pow(2, intento).toInt()));
       }
