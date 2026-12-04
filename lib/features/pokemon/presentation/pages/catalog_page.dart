@@ -21,6 +21,7 @@ class CatalogPage extends StatelessWidget {
     required this.estado,
     required this.alReintentar,
     required this.alCargarMas,
+    required this.alActualizar,
     required this.monitor,
     required this.alBuscar,
     required this.tipo,
@@ -38,6 +39,11 @@ class CatalogPage extends StatelessWidget {
   final CatalogState estado;
   final VoidCallback alReintentar;
   final VoidCallback alCargarMas;
+
+  // Actualizacion manual
+  // se llama al deslizar hacia abajo
+  final Future<void> Function() alActualizar;
+
   final ConnectivityMonitor monitor;
   final ValueChanged<String> alBuscar;
   final String? tipo;
@@ -58,144 +64,147 @@ class CatalogPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       // Se avisa cuando el usuario se acerca al final, solo si hay lista
-      body: NotificationListener<ScrollNotification>(
-        onNotification: (n) {
-          if (estado is CatalogSuccess &&
-              n.metrics.pixels >= n.metrics.maxScrollExtent - 300) {
-            alCargarMas();
-          }
-          return false;
-        },
-        child: CustomScrollView(
-          slivers: [
-            SliverAppBar.large(
-              title: LayoutBuilder(
-                  builder: (context, restricciones) {
-                    final ancho = restricciones.maxWidth;
-                    final hayLinea = ancho > 170;
-                    final haySakura = ancho > 260 &&
-                        MediaQuery.textScalerOf(context).scale(1) < 1.4;
-                    return Row(
-                      children: [
-                        const Flexible(
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: Alignment.centerLeft,
-                            child: Text(
-                              'Pokédex',
-                              maxLines: 1,
-                              style: TextStyle(fontWeight: FontWeight.w800),
+      body: RefreshIndicator(
+        onRefresh: alActualizar,
+        child: NotificationListener<ScrollNotification>(
+          onNotification: (n) {
+            if (estado is CatalogSuccess &&
+                n.metrics.pixels >= n.metrics.maxScrollExtent - 300) {
+              alCargarMas();
+            }
+            return false;
+          },
+          child: CustomScrollView(
+            slivers: [
+              SliverAppBar.large(
+                title: LayoutBuilder(
+                    builder: (context, restricciones) {
+                      final ancho = restricciones.maxWidth;
+                      final hayLinea = ancho > 170;
+                      final haySakura = ancho > 260 &&
+                          MediaQuery.textScalerOf(context).scale(1) < 1.4;
+                      return Row(
+                        children: [
+                          const Flexible(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                'Pokédex',
+                                maxLines: 1,
+                                style: TextStyle(fontWeight: FontWeight.w800),
+                              ),
                             ),
                           ),
-                        ),
-                        if (hayLinea) ...[
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Container(height: 2, color: context.colores.primary),
-                          ),
+                          if (hayLinea) ...[
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Container(height: 2, color: context.colores.primary),
+                            ),
+                          ],
+                          if (haySakura) ...[
+                            const SizedBox(width: 4),
+                            const RamoSakura(escala: 0.5),
+                          ],
                         ],
-                        if (haySakura) ...[
-                          const SizedBox(width: 4),
-                          const RamoSakura(escala: 0.5),
-                        ],
-                      ],
-                    );
-                  },
-              ),
-              actions: [
-                // Solo existe en modo debug, no aparece en una version final
-                if (kDebugMode)
-                  IconButton(
-                    icon: const Icon(Icons.bug_report),
-                    tooltip: 'Alterar un dato (para la prueba PA-16)',
-                    onPressed: alAlterarDato,
-                  ),
-                const IndicadorConexion(),
-              ],
-            ),
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                child: TextFormField(
-                  initialValue: busqueda,
-                  onChanged: alBuscar,
-                  decoration: const InputDecoration(
-                    hintText: 'Buscar por nombre',
-                    prefixIcon: Icon(Icons.search),
-                    border: OutlineInputBorder(),
-                  ),
+                      );
+                    },
                 ),
+                actions: [
+                  // Solo existe en modo debug, no aparece en una version final
+                  if (kDebugMode)
+                    IconButton(
+                      icon: const Icon(Icons.bug_report),
+                      tooltip: 'Alterar un dato (para la prueba PA-16)',
+                      onPressed: alAlterarDato,
+                    ),
+                  const IndicadorConexion(),
+                ],
               ),
-            ),
-            SliverToBoxAdapter(
-              child: _BarraFiltros(
-                tipo: tipo,
-                generacion: generacion,
-                orden: orden,
-                alCambiarTipo: alCambiarTipo,
-                alCambiarGeneracion: alCambiarGeneracion,
-                alCambiarOrden: alCambiarOrden,
-              ),
-            ),
-            // Aviso cuando todavia faltan Pokemon por descargar
-            if (catalogoParcial && estado is CatalogSuccess)
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.info_outline, size: 18),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          'Catálogo incompleto, los resultados solo incluyen los Pokémon ya descargados',
-                          style: Theme.of(context).textTheme.bodySmall,
+                  child: TextFormField(
+                    initialValue: busqueda,
+                    onChanged: alBuscar,
+                    decoration: const InputDecoration(
+                      hintText: 'Buscar por nombre',
+                      prefixIcon: Icon(Icons.search),
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                ),
+              ),
+              SliverToBoxAdapter(
+                child: _BarraFiltros(
+                  tipo: tipo,
+                  generacion: generacion,
+                  orden: orden,
+                  alCambiarTipo: alCambiarTipo,
+                  alCambiarGeneracion: alCambiarGeneracion,
+                  alCambiarOrden: alCambiarOrden,
+                ),
+              ),
+              // Aviso cuando todavia faltan Pokemon por descargar
+              if (catalogoParcial && estado is CatalogSuccess)
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.info_outline, size: 18),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'Catálogo incompleto, los resultados solo incluyen los Pokémon ya descargados',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            // El switch es exhaustivo porque CatalogState es sealed
-            switch (estado) {
-              CatalogLoading() => const SliverFillRemaining(
-                hasScrollBody: false,
-                child: Center(
-                  child: CircularProgressIndicator(
-                    semanticsLabel: 'Cargando catálogo',
+              // El switch es exhaustivo porque CatalogState es sealed
+              switch (estado) {
+                CatalogLoading() => const SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Center(
+                    child: CircularProgressIndicator(
+                      semanticsLabel: 'Cargando catálogo',
+                    ),
                   ),
                 ),
-              ),
-              CatalogEmpty() => SliverFillRemaining(
-                hasScrollBody: false,
-                child: EmptyState(
-                  mensaje:
-                  'Todavía no hay Pokémon guardados. Conéctate a internet para descargar el catálogo.',
-                  textoAccion: 'Actualizar',
-                  alAccionar: alReintentar,
+                CatalogEmpty() => SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: EmptyState(
+                    mensaje:
+                    'Todavía no hay Pokémon guardados. Conéctate a internet para descargar el catálogo.',
+                    textoAccion: 'Actualizar',
+                    alAccionar: alReintentar,
+                  ),
                 ),
-              ),
-              CatalogError(fallo: final failure) => SliverFillRemaining(
-                hasScrollBody: false,
-                child: ErrorState(
-                  mensaje: failure.mensaje,
-                  alReintentar: alReintentar,
+                CatalogError(fallo: final failure) => SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: ErrorState(
+                    mensaje: failure.mensaje,
+                    alReintentar: alReintentar,
+                  ),
                 ),
-              ),
-              CatalogSuccess(:final pokemons) when pokemons.isEmpty =>
-              const SliverFillRemaining(
-                hasScrollBody: false,
-                child: EmptyState(
-                  mensaje: 'No se encontró ningún Pokémon con esa búsqueda o filtros',
-                  icono: Icons.search_off,
+                CatalogSuccess(:final pokemons) when pokemons.isEmpty =>
+                const SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: EmptyState(
+                    mensaje: 'No se encontró ningún Pokémon con esa búsqueda o filtros',
+                    icono: Icons.search_off,
+                  ),
                 ),
-              ),
-              CatalogSuccess(:final pokemons) => RejillaPokemon(
-                pokemons: pokemons,
-                alAbrirDetalle: alAbrirDetalle,
-              ),
-            },
-          ],
+                CatalogSuccess(:final pokemons) => RejillaPokemon(
+                  pokemons: pokemons,
+                  alAbrirDetalle: alAbrirDetalle,
+                ),
+              },
+            ],
+          ),
         ),
       ),
     );

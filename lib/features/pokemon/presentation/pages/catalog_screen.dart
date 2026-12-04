@@ -29,6 +29,23 @@ class CatalogScreen extends ConsumerWidget {
       });
     }
 
+    // Actualizacion manual, al deslizar hacia abajo en el catalogo
+    // Hace lo mismo que al abrir la app, pide la primera pagina y revisa lo guardado
+    Future<void> actualizar() async {
+      final repositorio = ref.read(pokemonRepositoryProvider);
+      try {
+        await repositorio.actualizarCatalogo();
+        await repositorio.revisarCatalogo();
+      } catch (e) {
+        debugPrint('No se pudo actualizar $e');
+        if (!context.mounted) return;
+        final mensaje = e is Failure ? e.mensaje : 'No se pudo actualizar';
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(mensaje)));
+      }
+    }
+
     final filtros = ref.watch(filtrosProvider);
     final cambiarFiltros = ref.read(filtrosProvider.notifier);
 
@@ -37,6 +54,7 @@ class CatalogScreen extends ConsumerWidget {
       estado: ref.watch(catalogStateProvider),
       alReintentar: cargarMas,
       alCargarMas: cargarMas,
+      alActualizar: actualizar,
       monitor: ref.watch(connectivityMonitorProvider),
       alBuscar: ref.read(busquedaProvider.notifier).escribir,
       tipo: filtros.tipo,
