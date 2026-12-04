@@ -678,3 +678,171 @@ Las dos pruebas se hacen en vivo y el fallo de la API es real.
 *Negativas*
 
 Para PA-08 hay que volver a correr la app con el comando.
+
+***ADR-015*** *Trivia de siluetas que funciona sin conexión*
+
+***Contexto***
+
+La entrega final pide que la trivia siga funcionando sin conexión cuando sus datos están disponibles. El juego consiste en adivinar el Pokémon por su silueta.
+
+Los Pokémon (nombre y sprite) ya están en la base local, pero las imágenes no están en la base, sino en la caché de imágenes del disco. Tener la URL en la base no garantiza que la imagen esté descargada, y con pocas imágenes en caché el juego mostraría siluetas vacías o repetidas. Además, la trivia no debe modificar el catálogo, que le pertenece a la sincronización.
+
+***Decisión***
+
+* Se creó la funcionalidad en lib/features/trivia/, con la misma separación en capas del resto de la app (domain, data y presentation).
+
+* Las reglas del juego están en un solo archivo, domain/reglas_trivia.dart. Tiene las constantes (10 preguntas por partida, 15 segundos por pregunta, 4 opciones, mínimo de 10 Pokémon para jugar, 100 puntos por acierto más un bono de hasta 50 según la rapidez) y funciones puras que no dependen de Flutter ni de la base (puntosDe, mejorRacha y armarPreguntas). armarPreguntas recibe el generador Random por parámetro, así se puede probar con un resultado conocido.
+
+* TriviaLocalDataSource lee de la tabla de Pokémon solo los que tienen imageUrl, y es de solo lectura: nunca escribe en el catálogo. La trivia tiene su propia entidad, TriviaPokemon, con solo lo que el juego usa (id, nombre e imagen).
+
+* La silueta no usa una imagen aparte. Se toma el sprite que ya está en la caché y se pinta de negro con ColorFiltered (BlendMode.srcIn), que pinta solo donde la imagen no es transparente. Al responder se muestra el sprite con sus colores. La transición se desactiva si el teléfono tiene las animaciones apagadas.
+
+* Para jugar hacen falta al menos 10 Pokémon con el sprite ya guardado en la caché. Se comprueba contra la caché real (getFileFromCache del gestor de imágenes) y no solo contra la base. Si no se llega al mínimo, se muestra una pantalla que explica el motivo, indica cuántos Pokémon están listos ("3 de 10 Pokémon listos") y ofrece Reintentar.
+
+* Para llegar al mínimo sin que el usuario recorra el catálogo, precargaTriviaProvider descarga hasta 30 sprites a la caché al abrir la app y cada vez que vuelve la conexión. Observa el contador de reconexión, igual que la sincronización de favoritos.
+
+* El estado de la partida (fase, pregunta actual, segundos restantes y puntaje) vive en PartidaNotifier, de Riverpod. La pantalla se divide en TriviaScreen, la única que conoce Riverpod, y TriviaPage, que solo dibuja.
+
+***Alternativas consideradas***
+
+* Descargar una imagen de silueta aparte para cada Pokémon. Se descartó porque duplicaría las imágenes, y sin conexión no estarían.
+
+* Usar el artwork oficial. Se descartó porque pesa mucho más y solo se descarga al abrir el detalle de cada Pokémon.
+
+* Comprobar solo en la base si hay suficientes Pokémon. Se descartó porque la base puede tener las URL sin que las imágenes estén descargadas, y el juego empezaría con siluetas vacías.
+
+* Reutilizar la entidad Pokemon del catálogo. Se descartó porque la trivia solo necesita tres campos y no necesita cargar tipos ni estadísticas.
+
+***Consecuencias***
+
+*Positivas*
+
+* La trivia funciona sin conexión cuando hay imágenes suficientes en caché.
+
+* La trivia nunca modifica el catálogo.
+
+* Las reglas están en un solo lugar y se pueden explicar y probar sin la interfaz.
+
+* El usuario ve por qué no puede jugar y qué hacer, en lugar de una pantalla vacía.
+
+*Negativas*
+
+* Una instalación nueva sin conexión no puede jugar hasta que se hayan descargado al menos 10 sprites.
+
+* La caché de imágenes se limita por cantidad (PS-08). Si expulsa sprites, el conteo baja y la trivia puede pedir conexión de nuevo.
+
+***ADR-016*** *Resultados, ranking y logros de la trivia*
+
+***Contexto***
+
+La trivia debe guardar el puntaje de cada partida, mostrar un ranking local y desbloquear logros con reglas documentadas. Estos datos son del usuario y no tienen equivalente remoto, así que la sincronización del catálogo no puede modificarlos ni perderlos. Hay que decidir qué se guarda, qué se calcula, y cómo agregar las tablas nuevas sin borrar los favoritos ni el catálogo de quien ya tiene la app instalada.
+
+***Decisión***
+
+* Se definieron dos tablas en el archivo de los datos del usuario (user_data_tables.dart), junto a Favorites: TriviaResults, con una fila por partida (id autoincremental, score, correctAnswers, bestStreak y playedAt), y TriviaAnswers, con una fila por cada pregunta de la partida (id, triviaResultId que apunta a TriviaResults, pokemonId que apunta a Pokemons y correct).
+
+* guardarPartida inserta la partida y todas sus respuestas en una sola transacción. Si algo falla, no queda una partida sin respuestas (RNF-RES-04).
+
+* El ranking es un Stream de las mejores partidas. Ordena por puntaje descendente y, si empatan, gana la que se jugó primero (por fecha y luego por id, porque la fecha se guarda en segundos). La consulta tiene un límite de 10. La pantalla muestra las 3 mejores y un botón "Ver todas" que abre una hoja con las 10.
+
+* Las estadísticas (partidas jugadas, mejor racha y máximo de aciertos) salen de una sola consulta con COUNT y MAX. Sin partidas, COUNT da 0 y MAX da null, por eso se usa ?? 0.
+
+* Los logros no se guardan, se calculan a partir de las estadísticas (logrosDesbloqueados). Son cuatro, y sus umbrales viven en ReglasTrivia: Primeros pasos (jugar una partida), En racha (5 aciertos seguidos en una partida), Partida perfecta (acertar las 10) y Veterano (jugar 10 partidas). Al terminar una partida se muestran los logros recién desbloqueados.
+
+* La versión del esquema de la base es 3. Cada migración es independiente (if desde menor que N), de modo que se llega a la versión 3 desde cualquiera anterior. La migración de la versión 3 crea TriviaResults y después TriviaAnswers, en ese orden por la clave foránea, y no toca las tablas existentes.
+
+***Alternativas consideradas***
+
+* Guardar los logros en una tabla. Se descartó porque se pueden recalcular, y guardarlos duplicaría el dato y podría dejarlo desincronizado de las partidas.
+
+* Guardar los resultados en SharedPreferences. Se descartó porque no permite consultas ni orden, y no es reactivo, por lo que el ranking no se actualizaría solo.
+
+* Guardar solo el puntaje de cada partida. Se descartó porque guardar también cada respuesta permite saber qué Pokémon se acertaron y fallaron en cada partida.
+
+* Insertar la partida y las respuestas por separado. Se descartó porque una interrupción entre las dos escrituras dejaría una partida sin respuestas.
+
+* Recrear la base al subir de versión. Se descartó porque borraría los favoritos y las partidas de quien ya usa la app.
+
+***Consecuencias***
+
+*Positivas*
+
+* El ranking y las estadísticas se actualizan solos al guardar una partida.
+
+* Los logros nunca quedan desincronizados de los datos.
+
+* Los favoritos, el catálogo y las partidas se conservan al actualizar la app.
+
+* La sincronización no modifica estas tablas.
+
+*Negativas*
+
+* Si cambia un umbral de un logro, también cambian los logros de las partidas ya jugadas, porque se recalculan.
+
+* Se guarda una fila por cada pregunta, así que la tabla crece con cada partida.
+
+* Cada cambio en las tablas obliga a subir schemaVersion, escribir una migración y volver a correr build_runner.
+
+***ADR-017*** *Favoritos que funcionan sin conexión*
+
+***Contexto***
+
+Los favoritos son datos del usuario y no tienen equivalente remoto, así que deben poder marcarse, quitarse y verse sin conexión. Para que un favorito sirva sin conexión no basta con la fila que lo marca, porque su pantalla de detalle necesita el detalle guardado en la base y sus imágenes en la caché. Pero el detalle solo se descarga cuando alguien abre esa pantalla, y un favorito se puede marcar desde el catálogo sin haberla abierto nunca.
+
+Además, marcar un favorito debe reflejarse de inmediato y no esperar a la red (RF-FAV-04), y el corazón de cada tarjeta debe actualizarse sin volver a cargar todo el catálogo.
+
+***Decisión***
+
+* Los favoritos están en la tabla Favorites, dentro del archivo de los datos del usuario (user_data_tables.dart), con el id del Pokémon y la fecha en que se marcó (createdAt). La sincronización del catálogo no la toca (ADR-001 y ADR-009).
+
+* alternarFavorito marca el favorito si no lo era y lo quita si lo era. Leer y escribir van en una sola transacción, para que dos toques seguidos no se pisen. Solo escribe en la base local, nunca espera a la red.
+
+* Hay dos Streams distintos sobre la misma tabla. observarIdsFavoritos devuelve solo el conjunto de ids, cada corazón mira si su id está ahí, con select, para redibujarse solo cuando cambia su propio favorito, así que marcar un favorito no vuelve a emitir la lista del catálogo. observarFavoritos devuelve los Pokémon completos para su pantalla, con un inner join con el catálogo y un left join con los tipos, del más reciente al más antiguo (por createdAt y luego por id, porque la fecha se guarda en segundos).
+
+* Después de guardar, alternarFavorito llama a sincronizarDetallesFavoritos sin esperarla (unawaited). Así el favorito se guarda y se muestra al instante, y su detalle se descarga en segundo plano.
+
+* sincronizarDetallesFavoritos descarga los detalles que faltan de uno en uno, para no cargar la API. Cada vuelta vuelve a consultar qué falta (favoritosSinDetalle, un left join entre Favorites y PokemonDetails que se queda con los que no tienen detalle), por lo que incluye los favoritos que se marquen mientras corre y termina solo cuando ya no queda ninguno. Si ya hay un recorrido en curso, se devuelve ese en lugar de empezar otro.
+
+* Al terminar los detalles, se guardan en la caché el sprite y el artwork de cada favorito con getSingleFile, que solo descarga lo que falta. Las versiones shiny no se precargan para no gastar espacio, se guardan al verlas.
+
+* Si un detalle falla, lo más probable es que no haya red, así que el recorrido se detiene y se registra en consola. sincronizacionFavoritosProvider lo vuelve a lanzar al crearse y cada vez que regresa la conexión, porque observa el contador conexionRecuperadaProvider. FavoritesScreen mantiene vivo ese provider, y existe desde que se abre la app porque MainScreen usa un IndexedStack.
+
+* La pantalla sigue el mismo patrón que el resto, FavoritesScreen es la única que conoce Riverpod y FavoritesPage solo dibuja, con estados de carga, error con Reintentar y vacío con un mensaje que explica cómo agregar uno.
+
+***Alternativas consideradas***
+
+* Guardar el favorito como una columna en la tabla de Pokémon. Se descartó porque mezclaría un dato del usuario con el catálogo, que la sincronización reescribe (ADR-009).
+
+* Guardar los favoritos en SharedPreferences. Se descartó porque no permite el join con el catálogo ni es reactivo, y la pantalla de favoritos no se actualizaría sola.
+
+* Esperar a que el detalle se descargue antes de marcar el favorito. Se descartó porque sin conexión nunca terminaría, y con red lenta el corazón tardaría en responder (RF-FAV-04).
+
+* Descargar solo el detalle cuando el usuario abre el favorito. Se descartó porque un favorito marcado desde el catálogo no tendría su detalle ni sus imágenes sin conexión.
+
+* Descargar todos los detalles pendientes en paralelo. Se descartó porque podría gastar el límite de peticiones de la API, y de uno en uno el efecto para el usuario es el mismo, porque ocurre en segundo plano.
+
+* Usar la lista de favoritos completos para saber qué corazones marcar. Se descartó porque cada cambio volvería a emitir toda la lista y a redibujar las tarjetas, cuando solo hace falta saber si un id está o no.
+
+***Consecuencias***
+
+*Positivas*
+
+* Marcar o quitar un favorito se refleja de inmediato, con o sin conexión.
+
+* Un favorito marcado sin conexión se completa solo cuando vuelve internet, sin que el usuario haga nada.
+
+* Los favoritos se ven con su detalle y sus imágenes sin conexión.
+
+* Dos toques seguidos no dejan la tabla en un estado inconsistente, y nunca corren dos descargas a la vez.
+
+* La sincronización del catálogo no modifica los favoritos.
+
+*Negativas*
+
+* Un favorito marcado sin conexión no tiene su detalle ni sus imágenes hasta que vuelve la conexión y termina la descarga.
+
+* Si un detalle falla, el recorrido se detiene y los demás favoritos y las imágenes esperan a la siguiente reconexión.
+
+* Las imágenes de los favoritos comparten la caché, que se limita por cantidad (PS-08). Si expulsa alguna, se vuelve a guardar en el siguiente recorrido, al abrir la app o al volver la conexión.
+
+* Las versiones shiny no se precargan, así que sin conexión solo se ven las que ya se hayan visto antes.
