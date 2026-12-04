@@ -77,6 +77,7 @@ ConnectivityMonitor combina la red del teléfono con un ping a la API. El indica
 
 - Pokémon Card para compartir como imagen
 - Trivia en español e inglés, que funciona sin conexión cuando hay al menos 10 Pokémon con su imagen guardada. Cada partida tiene 10 preguntas con 4 opciones y 15 segundos, y se ganan 100 puntos por acierto más un bono de hasta 50 por rapidez.
+- Logros de la trivia. Primeros pasos al jugar una partida, En racha al acertar 5 seguidas, Partida perfecta al acertar las 10 y Veterano al jugar 10 partidas
 - Versión shiny y selector de formas en el detalle
 - Debilidades y resistencias calculadas sin conexión
 - Accesibilidad con Semantics, contraste y texto al 200 %
