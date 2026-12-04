@@ -21,7 +21,28 @@ class _MainScreenState extends State<MainScreen> {
   // La pestaña elegida solo importa a esta pantalla, por eso no necesita provider
   Seccion _seccion = Seccion.inicio;
 
-  void _irA(Seccion seccion) => setState(() => _seccion = seccion);
+  // Controla el scroll del catalogo, para volver arriba al tocar otra vez su pestaña
+  final _scrollCatalogo = ScrollController();
+
+  @override
+  void dispose() {
+    _scrollCatalogo.dispose();
+    super.dispose();
+  }
+
+  void _irA(Seccion seccion) {
+    // Si ya estaba en el catalogo y lo toca otra vez, sube al inicio de la lista
+    if (seccion == Seccion.catalogo &&
+        _seccion == Seccion.catalogo &&
+        _scrollCatalogo.hasClients) {
+      _scrollCatalogo.animateTo(
+        0,
+        duration: const Duration(milliseconds: 400),
+        curve: Curves.easeOut,
+      );
+    }
+    setState(() => _seccion = seccion);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +56,7 @@ class _MainScreenState extends State<MainScreen> {
             alAbrirFavoritos: () => _irA(Seccion.favoritos),
             alAbrirTrivia: () => _irA(Seccion.trivia),
           ),
-          const CatalogScreen(),
+          CatalogScreen(controlador: _scrollCatalogo),
           const FavoritesScreen(),
           const TriviaScreen(),
         ],

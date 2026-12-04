@@ -35,6 +35,7 @@ class CatalogPage extends StatelessWidget {
     required this.catalogoParcial,
     required this.alAbrirDetalle,
     required this.alAlterarDato,
+    required this.controlador,
   });
 
   final CatalogState estado;
@@ -57,6 +58,8 @@ class CatalogPage extends StatelessWidget {
   final String busqueda;
   final bool catalogoParcial;
   final ValueChanged<Pokemon> alAbrirDetalle;
+  // Controla el scroll, lo usa la barra de abajo para volver arriba
+  final ScrollController controlador;
 
   // Para la prueba del PA-16, altera un dato en la base local
   final VoidCallback alAlterarDato;
@@ -76,6 +79,7 @@ class CatalogPage extends StatelessWidget {
             return false;
           },
           child: CustomScrollView(
+              controller: controlador,
             slivers: [
               SliverAppBar.large(
                 title: LayoutBuilder(
