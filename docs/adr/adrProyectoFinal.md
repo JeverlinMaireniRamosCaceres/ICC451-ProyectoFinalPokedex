@@ -351,7 +351,7 @@ Creamos la clase PokemonSyncCoordinator en lib/features/pokemon/data/sync/. Usa 
 * El estado Sincronizando del indicador todavía no está conectado al coordinador. Se conectará cuando esté listo el monitor de conectividad.  
 * La detección y restauración de datos alterados en la base local (OF-19) todavía no está implementada.
 
-***ADR-006*****:** *Monitor de conectividad e indicador global*
+***ADR-006*** *Monitor de conectividad e indicador global*
 
 ***Contexto***
 
@@ -365,61 +365,61 @@ Además, el indicador no debe parpadear cuando la red cambia varias veces seguid
 
 Creamos la clase ConnectivityMonitor en lib/core/network/, junto al enum ConnectivityStatus con los cuatro estados.
 
-* El paquete connectivity\_plus indica si hay alguna red. Si la hay, se envía a PokeAPI la consulta GraphQL más pequeña posible, { \_\_typename }, con un timeout de 5 segundos. Sin red el estado es Offline, con red y sin respuesta de la API es Servicio no disponible y con ambas es Online.  
-    
-* Si el ping falla, se repite una vez. Al abrir la app el ping coincide con la primera sincronización y a veces tardaba más de 5 segundos, lo que mostraba un Servicio no disponible falso por un momento.  
-    
-* Si la red cambia varias veces seguidas, solo se evalúa el último cambio.  
-    
-* Detecta cuando la API cae o vuelve aunque la red no cambie. No es más frecuente para no gastar el límite de peticiones.  
-    
-* El coordinador de sincronización avisa al monitor con setSyncing (ADR-005). Si hay conexión y se está sincronizando, el estado es Sincronizando.  
-    
-* El monitor no emite nada hasta terminar su primera comprobación, para no mostrar Sin conexión por un instante al abrir la app.  
-    
+* El paquete connectivity_plus indica si hay alguna red. Si la hay, se envía a PokeAPI la consulta GraphQL más pequeña posible, { __typename }, con un timeout de 5 segundos. Sin red el estado es Offline, con red y sin respuesta de la API es Servicio no disponible y con ambas es Online.
+
+* Si el ping falla, se repite una vez. Al abrir la app el ping coincide con la primera sincronización y a veces tardaba más de 5 segundos, lo que mostraba un Servicio no disponible falso por un momento.
+
+* Si la red cambia varias veces seguidas, solo se evalúa el último cambio.
+
+* Detecta cuando la API cae o vuelve aunque la red no cambie. No es más frecuente para no gastar el límite de peticiones.
+
+* El coordinador de sincronización avisa al monitor con cambiarSincronizando (ADR-005). Si hay conexión y se está sincronizando, el estado es Sincronizando.
+
+* El monitor no emite nada hasta terminar su primera comprobación, para no mostrar Sin conexión por un instante al abrir la app.
+
 * El estado se publica en un Stream únicamente cuando cambia, para no redibujar el indicador sin motivo.
 
-El widget ConnectivityIndicator, en lib/core/widgets/, escucha ese Stream con un StreamBuilder y muestra para cada estado un texto, un icono y un color, así que el estado no depende solo del color. Usa Semantics con liveRegion, para que el lector de pantalla anuncie los cambios, y excludeSemantics, para que no lea dos veces el mismo texto. Los colores son tonos oscuros (verde, rojo y azul 800 y naranja 900\) para alcanzar el contraste que pide WCAG 2.1 AA. Por ahora el indicador está en la barra superior del catálogo.
+El widget ConnectivityIndicator, en lib/core/widgets/, escucha ese Stream con un StreamBuilder y muestra para cada estado un texto, un icono y un color, así que el estado no depende solo del color. Usa Semantics con liveRegion, para que el lector de pantalla anuncie los cambios, y excludeSemantics, para que no lea dos veces el mismo texto. Los colores son el tono 300 de cada color (verde, rojo, naranja y azul), que se leen bien sobre el fondo oscuro de la app.
 
-El comportamiento se verificó en el emulador. Al activar el modo avión el estado pasó de Online a Offline, al desactivarlo volvió a Online después de confirmar con el ping que la API responde, y durante cada descarga de página se mostró Sincronizando.
+El indicador se muestra en la barra superior de todas las pantallas principales (inicio, catálogo, favoritos, trivia y detalle). Con texto grande se achica para caber en la barra, sin perder información (RNF-ACC-04).
+
+El comportamiento se verificó en el emulador. Al activar el modo avión el estado pasó de Online a Offline, al desactivarlo volvió a Online después de confirmar con el ping que la API responde, y durante cada descarga de página se mostró Sincronizando. Servicio no disponible se verificó lanzando la app con una dirección de API que no responde, y los cuatro estados se vieron también con el texto al 200%.
 
 ***Alternativas consideradas***
 
-* Usar solo connectivity\_plus. Se descartó porque solo indica si hay red, no si la API responde, y no permitiría distinguir Offline de Servicio no disponible.  
-    
-* Hacer ping a otro sitio, como un buscador. Se descartó porque confirma que hay internet, pero no que PokeAPI esté disponible.  
-    
-* Comprobar la API cada pocos segundos. Detectaría los cambios más rápido, pero gastaría el límite de peticiones de la API sin necesidad.  
-    
-* Deducir el estado solo de los resultados de la sincronización. No requiere peticiones extra, pero no detectaría que la API volvió mientras el usuario no pida datos nuevos.  
-    
+* Usar solo connectivity_plus. Se descartó porque solo indica si hay red, no si la API responde, y no permitiría distinguir Offline de Servicio no disponible.
+
+* Hacer ping a otro sitio, como un buscador. Se descartó porque confirma que hay internet, pero no que PokeAPI esté disponible.
+
+* Comprobar la API cada pocos segundos. Detectaría los cambios más rápido, pero gastaría el límite de peticiones de la API sin necesidad.
+
+* Deducir el estado solo de los resultados de la sincronización. No requiere peticiones extra, pero no detectaría que la API volvió mientras el usuario no pida datos nuevos.
+
 * Mostrar el estado con un mensaje temporal (SnackBar). Se descartó porque el proyecto pide un indicador visible en todo momento, no un aviso que desaparece.
 
 ***Consecuencias***
 
 *Ventajas*
 
-* Se distingue la falta de red de la caída de la API.  
-    
-* El indicador no parpadea con cambios rápidos de red ni con un ping lento al abrir la app.  
-    
-* Se respeta el límite de peticiones de la API.  
-    
-* El indicador es accesible para lectores de pantalla y no depende solo del color.  
-    
+* Se distingue la falta de red de la caída de la API.
+
+* El indicador no parpadea con cambios rápidos de red ni con un ping lento al abrir la app.
+
+* Se respeta el límite de peticiones de la API.
+
+* El indicador es accesible para lectores de pantalla y no depende solo del color.
+
 * El coordinador y el monitor no se conocen entre sí, así que cada uno se puede cambiar o probar por separado.
 
 *Desventajas*
 
-* Si la API cae o vuelve sin que cambie la red, el indicador puede tardar hasta 2 minutos en reflejarlo.  
-    
-* Las comprobaciones agregan algunas peticiones a la API.  
-    
-* Un segundo intento hace que detectar una caída real tarde unos segundos más.  
-    
-* El indicador está solo en la barra superior del catálogo. Para la entrega final se moverá al layout global, para que se vea en todas las pantallas.  
-    
-* El estado Servicio no disponible todavía no se ha probado en el emulador. Para la entrega final se agregará una forma de simular la caída de la API.
+* Si la API cae o vuelve sin que cambie la red, el indicador puede tardar hasta 2 minutos en reflejarlo.
+
+* Las comprobaciones agregan algunas peticiones a la API.
+
+* Un segundo intento hace que detectar una caída real tarde unos segundos más.
+
+* Para simular la caída de la API con la red activa se lanza la app con --dart-define=API_URL apuntando a una dirección que no responde (api_config.dart), por lo que hay que relanzar la app para cambiar de estado.
 
 ***ADR-007*****:** *Lectura del catálogo, repositorio y estado de pantalla* 
 
