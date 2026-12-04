@@ -2,9 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
+import 'features/pokemon/data/providers/pokemon_data_providers.dart';
 import 'app/app.dart';
-import 'features/pokemon/presentation/providers/pokemon_providers.dart';
 import 'core/network/connectivity_status.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
