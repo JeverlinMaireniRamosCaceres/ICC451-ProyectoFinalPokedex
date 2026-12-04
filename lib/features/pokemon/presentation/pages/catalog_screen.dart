@@ -11,7 +11,9 @@ import 'detail_screen.dart';
 // Es el unico punto donde el catalogo se conecta con Riverpod
 // Lee el estado y las acciones de los providers y se los pasa a CatalogPage, que se encarga de mostrarlo
 class CatalogScreen extends ConsumerWidget {
-  const CatalogScreen({super.key});
+  const CatalogScreen({super.key, required this.controlador});
+
+  final ScrollController controlador;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -55,6 +57,7 @@ class CatalogScreen extends ConsumerWidget {
       alReintentar: cargarMas,
       alCargarMas: cargarMas,
       alActualizar: actualizar,
+      controlador: controlador,
       monitor: ref.watch(connectivityMonitorProvider),
       alBuscar: ref.read(busquedaProvider.notifier).escribir,
       tipo: filtros.tipo,
