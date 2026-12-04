@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
+import '../../data/providers/pokemon_data_providers.dart';
 import '../../../../core/theme/colores_tema.dart';
 import '../providers/pokemon_providers.dart';
 

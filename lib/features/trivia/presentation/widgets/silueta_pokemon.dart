@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/texto.dart';
-import '../../../../core/widgets/pokemon_image.dart';
+import '../../../../core/widgets/imagen_cacheada.dart';
 import '../../domain/entities/trivia_pokemon.dart';
 import '../textos_trivia.dart';
 
@@ -30,7 +30,7 @@ class SiluetaPokemon extends StatelessWidget {
       builder: (context, limites) {
         final tamano = min(limites.maxWidth * 0.6, 220.0);
 
-        final imagen = PokemonImage(
+        final imagen = ImagenCacheada(
           url: pokemon.imageUrl,
           size: tamano,
           // Sin suavizado, para que el sprite agrandado se vea pixelado

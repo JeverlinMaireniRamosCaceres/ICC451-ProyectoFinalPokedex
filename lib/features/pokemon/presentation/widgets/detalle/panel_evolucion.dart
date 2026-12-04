@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../../core/theme/colores_tema.dart';
 import '../../../../../core/utils/texto.dart';
-import '../../../../../core/widgets/pokemon_image.dart';
+import '../../../../../core/widgets/imagen_cacheada.dart';
 import '../../../domain/entities/pokemon_detail.dart';
 import 'panel_detalle.dart';
 
@@ -120,10 +120,11 @@ class _FilaEvolucion extends StatelessWidget {
                   color: colores.primary,
                 ),
               ),
-            PokemonImage(
+            ImagenCacheada(
               url: _urlSprite(especie.id),
               size: 56,
               filterQuality: FilterQuality.none,
+              iconoRespaldo: Icons.catching_pokemon,
             ),
             const SizedBox(width: 12),
             Expanded(

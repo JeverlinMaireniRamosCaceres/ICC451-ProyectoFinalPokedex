@@ -1,50 +1,18 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/providers/database_provider.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/providers/preferencias_provider.dart';
-import '../../data/datasources/local/pokemon_local_datasource.dart';
-import '../../data/datasources/remote/pokemon_remote_datasource.dart';
-import '../../data/repositories/pokemon_repository_impl.dart';
 import '../../domain/entities/pokemon.dart';
 import '../../domain/repositories/pokemon_repository.dart';
 import 'catalog_state.dart';
 import '../../../../core/providers/conectividad_providers.dart';
-import '../../data/sync/pokemon_sync_coordinator.dart';
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import '../../domain/entities/pokemon_detail.dart';
 import '../../domain/entities/pokemon_stat.dart';
 
+import '../../data/providers/pokemon_data_providers.dart';
 
 
-final pokemonLocalDataSourceProvider = Provider<PokemonLocalDataSource>((ref) {
-  return PokemonLocalDataSource(ref.watch(appDatabaseProvider));
-});
-
-final pokemonRemoteDataSourceProvider = Provider<PokemonRemoteDataSource>((
-  ref,
-) {
-  return PokemonRemoteDataSource();
-});
-
-// Conecta el coordinador con el monitor, para que el indicador
-// muestre Sincronizando
-final pokemonSyncCoordinatorProvider = Provider<PokemonSyncCoordinator>((ref) {
-  return PokemonSyncCoordinator(
-    ref.watch(pokemonRemoteDataSourceProvider),
-    ref.watch(pokemonLocalDataSourceProvider),
-    ref.watch(appDatabaseProvider),
-    alCambiarSincronizando: ref.watch(connectivityMonitorProvider).cambiarSincronizando,
-  );
-});
-
-// Se expone el contrato del dominio, no la clase concreta
-final pokemonRepositoryProvider = Provider<PokemonRepository>((ref) {
-  return PokemonRepositoryImpl(
-    local: ref.watch(pokemonLocalDataSourceProvider),
-    coordinadorSincronizacion: ref.watch(pokemonSyncCoordinatorProvider),
-  );
-});
 
 // Guarda el texto de busqueda
 // Espera 400 ms sin que el usuario escriba antes de buscar (debounce)

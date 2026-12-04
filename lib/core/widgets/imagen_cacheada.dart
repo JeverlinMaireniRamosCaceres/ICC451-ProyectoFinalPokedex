@@ -2,16 +2,16 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import '../cache/cache_imagenes.dart';
 
-// Muestra la imagen del pokemon
-// La guarda en el telefono para verla sin conexion
+// Muestra una imagen de la red y la guarda en el telefono para verla sin conexion
 // Si falla, prueba con la imagen alternativa y si tampoco esta disponible muestra un icono
-class PokemonImage extends StatelessWidget {
-  const PokemonImage({
+class ImagenCacheada extends StatelessWidget {
+  const ImagenCacheada({
     super.key,
     required this.url,
     required this.size,
     this.urlAlternativa,
     this.semanticLabel,
+    this.iconoRespaldo = Icons.image_not_supported_outlined,
     this.filterQuality = FilterQuality.medium,
   });
 
@@ -20,6 +20,8 @@ class PokemonImage extends StatelessWidget {
   // Imagen de respaldo, por ejemplo el sprite cuando falla el artwork
   final String? urlAlternativa;
   final String? semanticLabel;
+  // Icono que se muestra cuando no hay ninguna imagen disponible
+  final IconData iconoRespaldo;
   final FilterQuality filterQuality;
 
   @override
@@ -38,7 +40,7 @@ class PokemonImage extends StatelessWidget {
         width: size,
         height: size,
         child: principal == null
-            ? _Fallback(size: size)
+            ? _Fallback(size: size, icono: iconoRespaldo)
             : _cargar(principal, respaldo, px),
       ),
     );
@@ -63,22 +65,24 @@ class PokemonImage extends StatelessWidget {
         ),
       ),
       // Si no hay internet y la imagen no estaba guardada, se prueba el respaldo
-      errorWidget: (_, _, _) =>
-      respaldo == null ? _Fallback(size: size) : _cargar(respaldo, null, px),
+      errorWidget: (_, _, _) => respaldo == null
+          ? _Fallback(size: size, icono: iconoRespaldo)
+          : _cargar(respaldo, null, px),
     );
   }
 }
 
 // Icono que se muestra cuando no hay imagen
 class _Fallback extends StatelessWidget {
-  const _Fallback({required this.size});
+  const _Fallback({required this.size, required this.icono});
 
   final double size;
+  final IconData icono;
 
   @override
   Widget build(BuildContext context) {
     return Icon(
-      Icons.catching_pokemon,
+      icono,
       size: size * 0.6,
       color: Theme.of(context).colorScheme.outline,
     );

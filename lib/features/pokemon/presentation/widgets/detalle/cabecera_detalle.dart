@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../../core/theme/colores_tema.dart';
 import '../../../../../core/utils/texto.dart';
-import '../../../../../core/widgets/pokemon_image.dart';
+import '../../../../../core/widgets/imagen_cacheada.dart';
 import '../../../domain/entities/pokemon.dart';
 import '../chip_tipo.dart';
 import '../type_colors.dart';
@@ -77,12 +77,13 @@ class CabeceraDetalle extends StatelessWidget {
                 // La key hace que el switcher note que cambió la imagen
                 child: KeyedSubtree(
                   key: ValueKey(imagen),
-                  child: PokemonImage(
+                  child: ImagenCacheada(
                     key: ValueKey(reintentoImagen),
                     url: imagen,
                     urlAlternativa: imagenAlternativa,
                     size: 240,
                     semanticLabel: esShiny ? '$nombre shiny' : nombre,
+                    iconoRespaldo: Icons.catching_pokemon,
                   ),
                 ),
               ),
