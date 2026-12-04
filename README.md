@@ -34,17 +34,19 @@ flutter run
 - **presentation**, las pantallas y el estado
 - **domain**, las entidades y el contrato del repositorio
 - **data**, la API, la base local y la sincronización
+- **Screen y Page**, cada pantalla se divide en un Screen, que es el único que conoce Riverpod, y una Page, que solo dibuja lo que recibe y avisa con callbacks
+- **Providers**, construyen la base, los data sources y los repositorios, y entregan cada repositorio con el tipo del contrato del dominio. Los que usan varias funcionalidades están en `lib/core/providers/`
+- **Colores**, los widgets leen los colores del tema con `context.colores`, y la clase `Paleta` solo se usa para construir el tema
 
 ## Estructura del proyecto
 
 ```
 lib/
-  app/        navegación y tema
-  core/       base de datos, red, errores, caché de imágenes y widgets compartidos
+  app/        pantalla principal, inicio e introducción
+  core/       base de datos, red, errores, caché de imágenes, providers, tema y widgets compartidos
   features/
-    pokemon/  catálogo, detalle y sincronización
-    favorites/
-    trivia/
+    pokemon/  catálogo, detalle, favoritos y sincronización
+    trivia/   juego, ranking y logros
 ```
 
 ## Estrategia Offline-First
@@ -63,7 +65,7 @@ Si una petición falla, se reintenta hasta 3 veces esperando 1 y luego 2 segundo
 
 ## Persistencia local
 
-La base usa Drift. Tiene tablas para el catálogo, los tipos, las estadísticas, el detalle, la sincronización, los favoritos y la trivia. Los favoritos y la trivia están separados del catálogo, por eso la sincronización nunca los toca. Las imágenes se guardan en una caché de archivos con límite de tamaño.
+La base usa Drift. Tiene tablas para el catálogo, los tipos, las estadísticas, el detalle, la sincronización, los favoritos y la trivia. Los favoritos y la trivia están separados del catálogo, por eso la sincronización nunca los toca. Las imágenes se guardan en una caché de archivos con límite de tamaño. Los datos del usuario están en `user_data_tables.dart`, con las tablas Favorites, TriviaResults (una fila por partida) y TriviaAnswers (una fila por pregunta). La partida y sus respuestas se guardan en una sola transacción. La versión del esquema es 3 y cada migración es independiente, así que se llega a ella desde cualquier versión anterior sin perder datos. El idioma de la trivia y si ya se vio la introducción también se guardan en SharedPreferences.
 
 ## Gestión de conectividad
 
@@ -72,10 +74,12 @@ ConnectivityMonitor combina la red del teléfono con un ping a la API. El indica
 ## Funcionalidades adicionales
 
 - Pokémon Card para compartir como imagen
-- Trivia en español e inglés con logros y ranking
+- Trivia en español e inglés, que funciona sin conexión cuando hay al menos 10 Pokémon con su imagen guardada. Cada partida tiene 10 preguntas con 4 opciones y 15 segundos, y se ganan 100 puntos por acierto más un bono de hasta 50 por rapidez.
 - Versión shiny y selector de formas en el detalle
 - Debilidades y resistencias calculadas sin conexión
 - Accesibilidad con Semantics, contraste y texto al 200 %
+- Animaciones como el Hero entre la tarjeta y el detalle, que se desactivan si el teléfono tiene las animaciones apagadas
+- Introducción animada la primera vez que se abre la app, que se puede volver a ver desde el botón de ayuda del inicio
 
 ## Decisiones
 
@@ -114,8 +118,18 @@ Conectado, Sin conexión, Sincronizando y Servicio no disponible
 - El catálogo completo solo está disponible sin conexión después de descargarlo con internet
 - Con el catálogo incompleto, la búsqueda y los filtros solo incluyen lo descargado
 - Si la API cae sin que cambie la red, el indicador puede tardar hasta 2 minutos en notarlo
-- El detalle de un Pokémon solo está sin conexión si se abrió antes con internet
+- El detalle de un Pokémon solo está sin conexión si se abrió antes con internet, o si es un favorito, porque estos descargan su detalle y sus imágenes solos
 - La API está en versión beta y sus campos podrían cambiar
+- Solo la trivia es bilingüe, el resto de la app está en español
+- La app tiene un solo tema, oscuro, y no sigue el modo claro u oscuro del teléfono
+- La trivia necesita al menos 10 Pokémon con imagen guardada, así que una instalación nueva sin conexión no puede jugar
+- En el panel de ubicación, la región es la de origen del Pokémon y los juegos se deducen de los movimientos registrados
+
+### Otras capturas
+El resto de las capturas están en la carpeta `docs/capturas/`:
+- 10 a 17: la trivia (ranking, preguntas, resultado, inglés y datos insuficientes)
+- 18 a 24: introducción, filtros, detalle, favoritos vacío y compartir la carta
+- 25 a 29: la app con el texto al 200 %
 
 ## Uso de inteligencia artificial
 
