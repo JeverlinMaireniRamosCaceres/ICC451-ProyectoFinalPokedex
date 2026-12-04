@@ -13,6 +13,7 @@ import '../widgets/hoja_filtros.dart';
 import '../widgets/rejilla_pokemon.dart';
 import '../../../../core/widgets/indicador_conexion.dart';
 import 'package:flutter/foundation.dart';
+import '../widgets/detalle/juegos.dart';
 
 // Pantalla del catálogo, solo dibuja según el estado que recibe
 class CatalogPage extends StatelessWidget {
@@ -283,7 +284,7 @@ class _BarraFiltros extends StatelessWidget {
             ),
           if (generacionActiva != null)
             ActionChip(
-              label: Text('Generación $generacionActiva'),
+              label: Text('Generación $generacionActiva · ${nombreRegion(generacionActiva)}'),
               avatar: const Icon(Icons.close, size: 18),
               tooltip: 'Quitar filtro de generación',
               onPressed: () => alCambiarGeneracion(null),
