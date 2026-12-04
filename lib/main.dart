@@ -26,7 +26,7 @@ Future<void> main() async {
 
   // Descarga la primera pagina
   // Despues revisa todo lo guardado
-  // Se usa al iniciar, al volver la conexion y cada 10 minutos
+  // Se usa al iniciar, al volver la conexion y cada 30 minutos
   Future<void> sincronizar(String motivo) async {
     debugPrint('[Sync] Sincronizando por $motivo');
     final repositorio = container.read(pokemonRepositoryProvider);
@@ -41,8 +41,8 @@ Future<void> main() async {
   // Al iniciar, sin bloquear la interfaz
   unawaited(sincronizar('inicio'));
 
-  // Cada 10 minutos, solo si la API esta disponible
-  Timer.periodic(const Duration(minutes: 10), (_) {
+  // Cada 30 minutos, solo si la API esta disponible
+  Timer.periodic(const Duration(minutes: 30), (_) {
     final estado = container.read(connectivityMonitorProvider).estadoActual;
     if (estado == ConnectivityStatus.conectado) {
       unawaited(sincronizar('revision periodica'));
